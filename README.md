@@ -1,26 +1,12 @@
 # Dashboard Reflector
 
-A short interactive tool for teachers about the gap between what a learning platform's
-dashboard shows and what is actually happening in a classroom. Its argument: **a dashboard
-is not a neutral instrument, it makes normative choices.**
+An interactive tool that aims to show that learning platforms are never "neutral" instruments. Dashboards make pedagogical, normative choices that influence teaching and learning in classrooms. In the game, you take the role of a teacher looking at a class dashboard, moving through common platform features and settings. 
 
 **Try it:** <https://lcsjks.github.io/dashboard-reflector/>
 
-You take the role of a teacher looking at a convincing, vendor-style class dashboard, and
-move through five stages:
-
-1. **Class overview** — browse the dashboard the way the platform presents it.
-2. **Case resolution** — compare three pairs of students, and see what the dashboard can
-   and cannot tell you about them.
-3. **Class level** — weigh a recommendation the platform makes, and four claims about the
-   product.
-4. **Critical platform redesign** — switch the product's measures and interpretations off,
-   live.
-5. **Reflection** — questions to take back into your own practice, and further reading.
-
 **All students, classes and scores are fictional.** The tool runs entirely in your browser:
 no accounts, no cookies or browser storage, no analytics, and no network requests once the
-page has loaded. A reload starts the run over. It needs a screen at least 760 px wide.
+page has loaded. At the moment, it needs a screen at least 760 px wide.
 
 ## Running it locally
 
@@ -34,7 +20,7 @@ npm run build      # typecheck, then build dist/index.html
 ```
 
 The build is a single self-contained `dist/index.html` with scripts, styles and fonts
-inlined. It opens straight from disk, without a server, so it can also be passed around or
+inlined. It opens straight from disk, without a server, so it can also be shared or
 archived as one file.
 
 ## How it is built
