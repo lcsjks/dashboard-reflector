@@ -1,0 +1,318 @@
+/* Stage 5: reflection. The only stage with no dashboard behind it.
+
+   Which is exactly why it is drawn in the tool's own chrome — --tool-accent
+   and --tool-accent-deep, 8px button radii, #8a8698 kickers, #3a3745 body
+   text — and not in the vendor dashboard's. This file used to duplicate the product's palette
+   (#5b5fc7, the 20px radius, pill buttons, a solid purple header block) on the
+   argument that the close should speak in the product's own voice. It should
+   not. Four stages have just finished showing that the product was a set of
+   choices; the screen where the product is finally gone is the tool speaking
+   for itself, and dressing it as the thing it has been arguing about takes the
+   argument back.
+
+   The hexes are still written out rather than taken from --vd-*: those tokens
+   are scoped to `.vd`, and reaching across that boundary is what the scoping
+   forbids. Here they are the tool's, matching `stage.css` and `redesign.css`. */
+
+.reflection {
+  position: relative;
+  width: 900px;
+  max-width: 100%;
+  margin: 0 auto;
+  /* The card is its own padded column now — there is no header block, section
+     and footer each carrying their own gutters. */
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 32px 36px 30px;
+  background: #ffffff;
+  border: 1px solid #e8e6f4;
+  border-radius: 16px;
+  box-shadow: 0 10px 36px rgba(40, 35, 70, 0.15);
+  overflow: hidden;
+}
+
+/* The accent bar across the top. A pseudo-element rather than a div, the same
+   idiom as `.redesign-panel__close`: it is a drawn edge, not content, and this
+   way the DOM and the class list stay exactly as they were. `overflow: hidden`
+   on the card is what clips its corners to the radius. */
+.reflection::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--tool-accent);
+}
+
+.reflection__header {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.reflection__kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--tool-accent);
+}
+
+/* The one piece of display type in the run. `max-width` is in ch rather than px
+   so the measure holds as the size scales, and `text-wrap: balance` keeps the
+   three lines from ending on a widow. */
+.reflection__lede {
+  margin: 0;
+  max-width: 28.3ch;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #2c2938;
+  text-wrap: balance;
+}
+
+.reflection__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Muted, and lighter than the lede by a long way. It is a label over the list
+   below it, not a second heading competing with the sentence above it. */
+.reflection__section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #8a8698;
+}
+
+.reflection__questions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Not a boxed card any more — a rule above each question, the way back matter
+   is set. Five cards would read as five things to do; five ruled entries read
+   as one list to sit with. */
+.reflection__question {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  padding-top: 15px;
+  border-top: 1px solid #dcd9ec;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+/* The shadow is the hairline drawn a second time, one pixel above itself: it
+   thickens the rule without the border growing and pushing every row below it
+   down a pixel. */
+.reflection__question:hover {
+  border-top-color: var(--tool-accent);
+  box-shadow: 0 -2px 0 -1px var(--tool-accent);
+  transform: translateX(4px);
+}
+
+.reflection__question-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tool-accent-deep);
+  background: #ebe9f8;
+  border-radius: 7px;
+}
+
+/* Regular weight, and set at reading size. The questions are to be read slowly
+   rather than scanned, and semibold five times over reads as five headings. */
+.reflection__question-text {
+  font-size: clamp(15px, 1.3vw, 17px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: #3a3745;
+  text-wrap: pretty;
+}
+
+/* The row that unfolds the last two questions, drawn as one of the rows it sits
+   among: it carries `.reflection__question` as well, which is where the grid,
+   the hairline, the padding and the hover all come from. Deliberately *not*
+   `.reflection__resources` — the footer's outlined buttons are what the teacher
+   does after the questions, and this belongs to the questions.
+
+   So what is left here is the undoing of the button's own chrome, plus the two
+   marks that say it can be pressed: the `+` in the number's place and the label
+   in the tool's purple. */
+.reflection__more {
+  width: 100%;
+  /* `.reflection__question` sets `padding-top` alone, so the UA's other three
+     sides have to go and the top one is restated. */
+  padding: 15px 0 0;
+  font: inherit;
+  text-align: left;
+  background: none;
+  /* Not `border: 0`: this rule comes after `.reflection__question`, and the
+     shorthand would take the hairline the row is built on with it. */
+  border: 0 solid #dcd9ec;
+  border-top-width: 1px;
+  cursor: pointer;
+}
+
+/* The chip is sized for two digits and reads small on a lone `+`. */
+.reflection__more-plus {
+  font-size: 15px;
+}
+
+/* Grey, and at the questions' own regular weight: this is the list's quietest
+   line, not a sixth question and not a heading over the five. The `+` in the
+   number's place is what says it can be pressed. */
+.reflection__more-text {
+  color: #8a8698;
+}
+
+/* The last row of the list gets the card's 30px gap beneath it rather than the
+   16px the list sets between its own rows, which draws the footer's rule a band
+   lower and makes this short row read as the tallest thing in the list. Take the
+   difference back so the rule under it falls where a question's would.
+
+   On the row rather than on the list, because it is the row that is the last
+   line: when it is pressed and goes, the two questions it brings restore the
+   card's own spacing without this rule having to know about them. */
+.reflection__more-row {
+  margin-bottom: -14px; /* The list's 16px gap, less the card's 30px. */
+}
+
+/* Inside the card's padded column now rather than a white band bolted to its
+   bottom edge, so the rule above it is the same hairline the questions use. */
+.reflection__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 22px;
+  border-top: 1px solid #dcd9ec;
+}
+
+/* The appendix toggle. Outlined rather than filled, so the close still has
+   exactly one primary action and this reads as the aside it opens. Drawn as
+   `.stage__panel-toggle` in `redesign.css` is — the tool's secondary button. */
+.reflection__resources {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tool-accent-deep);
+  background: #ffffff;
+  border: 1px solid #cfcbe4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.reflection__resources:hover {
+  background: #f6f5fc;
+  border-color: #b8b5c8;
+}
+
+.reflection__resources-caret {
+  display: inline-block;
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+/* The panel's arrival is a plain render; the caret is the one thing that
+   animates, and it is what tells the teacher the button is a disclosure. */
+.reflection__resources[aria-expanded="true"] .reflection__resources-caret {
+  transform: rotate(180deg);
+}
+
+/* The run's last button, drawn as `.stage__continue` in `stage.css` is — the
+   same primary action the teacher has been pressing since stage 1. */
+.reflection__restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 26px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.reflection__restart:hover {
+  background: var(--tool-accent-deep);
+}
+
+/* The dashboard's reduced-motion rule is scoped to `.vd *`, so the tool's own
+   chrome has to ask separately — the same reason `StepCard` checks it in JS.
+   The hairline still thickens on hover; what goes is the row sliding to meet
+   the pointer. */
+@media (prefers-reduced-motion: reduce) {
+  .reflection__question {
+    transition: none;
+  }
+
+  .reflection__question:hover {
+    transform: none;
+  }
+
+  .reflection__resources-caret {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* .stage drops its horizontal padding here, so a rounded card would sit
+     flush against the viewport edge. Go edge to edge instead. */
+  .reflection {
+    gap: 26px;
+    padding: 26px 20px 24px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  /* The lede scales itself through `clamp`, so only the gutters change. */
+  .reflection__header {
+    gap: 14px;
+  }
+
+  /* Two buttons will not fit on one line here, and neither is the lesser of
+     the two — stack them at full width rather than letting either shrink. */
+  .reflection__footer {
+    flex-direction: column;
+  }
+
+  .reflection__restart,
+  .reflection__resources {
+    width: 100%;
+    justify-content: center;
+  }
+}

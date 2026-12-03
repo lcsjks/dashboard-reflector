@@ -1,0 +1,173 @@
+/* The bodies a step card can carry. Stage 2 and stage 3 both draw from this
+   set, which is why the class names say `step` and not `stage2` — a synthesis
+   looks the same wherever in the script it lands.
+
+   Merged from the old stage2.css, stage3.css and stage4.css. Nothing here
+   positions a card: the hand-tuned `top` and `right` values those files used to
+   carry are gone, and `StepCard` measures the anchor instead. */
+
+/* --- Forced choice ------------------------------------------------------- */
+
+/* Stacked rather than side by side: the card is 360px wide and two names have
+   to stay readable in it. Left-and-right ordering carried the nudge before, and
+   the table underneath still carries it — the nudged student is listed first,
+   here and there. */
+.step-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.step-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  text-align: left;
+  color: #3a3745;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid #e0dfe8;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+}
+
+.step-choice:hover {
+  border-color: #b8b5c8;
+  background: #fff;
+}
+
+.step-choice--selected {
+  border-color: var(--tool-accent);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(93, 85, 152, 0.2);
+}
+
+.step-choice__name {
+  font-weight: 600;
+}
+
+/* --- Reveal and case ----------------------------------------------------- */
+
+.step-pick {
+  margin: 0 0 12px;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: #fff;
+  background: var(--tool-accent);
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.step-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3a3745;
+}
+
+.step-error {
+  color: #c00;
+}
+
+/* --- Synthesis ----------------------------------------------------------- */
+
+.step-eyebrow {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #2c2938;
+}
+
+.step-subtitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6779;
+}
+
+.step-items {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #3a3745;
+}
+
+.step-caption {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b6779;
+}
+
+/* --- Threshold slider ---------------------------------------------------- */
+
+.step-slider-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: #3a3745;
+}
+
+.step-slider {
+  width: 100%;
+  accent-color: var(--tool-accent);
+  cursor: pointer;
+}
+
+/*
+ * The three bands, each in its own pill so the counts read as the product's
+ * own categories rather than as a list of numbers.
+ *
+ * `align-items: flex-start` is what makes them pills: the items would
+ * otherwise stretch to the card's width and read as rows.
+ *
+ * The card is a sibling of `.vd` and not a descendant, so the `--vd-*` band
+ * tokens do not reach here and the values are restated. Keep them in step
+ * with the band block at the top of `dashboard.css`.
+ */
+.step-counts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.step-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+}
+
+.step-count__dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.step-count--green { background: #eef7f1; color: #1f6b43; }
+.step-count--green .step-count__dot { background: #3a9c66; }
+.step-count--amber { background: #fdf6e7; color: #8a5c07; }
+.step-count--amber .step-count__dot { background: #c98a12; }
+.step-count--red { background: #fdf1f3; color: #a4262c; }
+.step-count--red .step-count__dot { background: #c4314b; }
+
+/* Inherits the band ink rather than carrying a grey of its own, which would
+   read as a fourth colour inside a pill that already has one. */
+.step-count-was {
+  color: inherit;
+  opacity: 0.62;
+  font-style: italic;
+}

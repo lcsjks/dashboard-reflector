@@ -1,0 +1,125 @@
+/*
+ * The narrow-screen stop.
+ *
+ * Below 760px the product this run argues about stops being that product: the
+ * class table stops being a table and becomes one card per student
+ * (`dashboard/dashboard.css`), and the stage chrome, the step cards, the intro
+ * cards, the reflection and its appendix all restack at that same number. The
+ * run still renders there, which is the problem — a phone shows a degraded
+ * exhibit with nothing to say it is one. So below that width the tool stops.
+ *
+ * 760 is also what makes the copy's advice true. "Desktop site" gives a
+ * viewport around 980px, which clears this gate; a gate at 860 or 1080 would
+ * tell the teacher to do something that does not work.
+ *
+ * This is CSS and not `matchMedia`, deliberately. `StepCard`'s `measure`,
+ * `stages/reveal.ts` and `stages/collapse.ts` all read live rects, and an
+ * element that mounted and unmounted on resize would be a layout change
+ * arriving mid-measurement. Here nothing in `stages/` or `dashboard/` knows
+ * this file exists: the notice is always in the DOM and the media query is the
+ * whole switch.
+ *
+ * And it *covers* the run rather than hiding it. Hiding `#root`'s subtree would
+ * let stage 1 mount at zero size and play the class-overview reveal against
+ * elements that cannot be measured; rotating back would then open on a
+ * dashboard whose entrance had already been spent.
+ */
+
+.narrow-notice {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .narrow-notice {
+    /* Above `.stage__continue-bar`, `.intro-card` and stage 4's panel in both
+       of its layouts — the highest z-index anywhere else in the run is 60, the
+       drawer's. */
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    /* Reachable on a short screen; the card is taller than some phones. */
+    overflow-y: auto;
+    /* Darker than `.intro-scene`'s white wash: that one is a pause in the run,
+       this one is the end of it. */
+    background: rgba(28, 25, 40, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Nothing behind the notice scrolls. */
+  body {
+    overflow: hidden;
+  }
+}
+
+/* `.intro-card`'s vocabulary, not its selectors: that card is fixed and centred
+   by transform and carries entrance animations, none of which this wants. There
+   is no animation here at all — there is nothing to soften. */
+.narrow-notice__card {
+  width: 480px;
+  max-width: 100%;
+  padding: 32px 32px 28px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16px 48px rgba(40, 35, 70, 0.24);
+}
+
+.narrow-notice__kicker {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8698;
+}
+
+.narrow-notice__title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2c2938;
+}
+
+/* The body now ends on a colon and hands straight to the list, so the gap is a
+   lead-in rather than a paragraph break. */
+.narrow-notice__body {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #3a3745;
+}
+
+.narrow-notice__fixes {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #3a3745;
+}
+
+.narrow-notice__fixes li + li {
+  margin-top: 8px;
+}
+
+/* The floating Impressum button is under the wash at this width, so the card
+   carries its own. Quiet, like that one. */
+.narrow-notice__legal {
+  display: block;
+  min-height: 24px;
+  margin: 20px auto 0;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #5f5b6e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

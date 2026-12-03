@@ -1,0 +1,200 @@
+/* The tool's own chrome, deliberately plainer than the product it frames. */
+
+/* Every small uppercase label above a title, wherever a stage puts one. Three
+   files were spelling these seven declarations out; the selectors stay named
+   for the block they sit in, so only the values live here. */
+.contained__kicker,
+.resources__kicker,
+.resources__group-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #8a8698;
+}
+
+/* A checkbox or radio the design draws itself. The real input stays in the
+   layout and stays operable — the label and the keyboard still reach it — and a
+   sibling element is what gets painted. Two panels do this. */
+.rec-switch__input,
+.redesign-switch__input,
+.redesign-check__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage {
+  padding: 28px 20px 48px;
+}
+
+/* A contained step is its own full-bleed canvas: it sizes the product against
+   the viewport, so the stage's padding would be counted twice. */
+.stage--contained {
+  padding: 0;
+}
+
+/* The browse screen is two stacked layers that each carry their own padding —
+   the sticky header and the dashboard wrapper it scrolls under — so the stage's
+   would be counted twice. Same reason `.stage--contained` exists. */
+.stage--browse {
+  padding: 0;
+}
+
+/* Stage 1 invites the teacher to browse, so its Continue sits with the
+   invitation the screen opens on, rather than hovering over the bottom of a
+   dashboard the teacher is still reading. The product covers the card on the way
+   down and uncovers it on the way back, which makes leaving a return to the top
+   instead of an offer standing at every moment. Stage 4 keeps the fixed bottom
+   bar below, because there the screen opens on controls and finishing is the
+   last thing done, not the first thing offered. There is nothing behind the card
+   and nothing to fade: the dashboard is the layer *above* this one
+   (`.stage__dash`) and scrolls over the card rather than under it, so there is
+   no edge for a gradient to soften. */
+.stage__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 20px 40px 14px;
+}
+
+.stage__header-card {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  /* Narrower than the dashboard's 1180px, so the product's edges show past the
+     card as it slides over. */
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px 26px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(40, 35, 70, 0.16);
+  /* The rubber band stretches the card from the edge it is pinned by. */
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.stage__header-continue {
+  flex: none;
+  padding: 14px 34px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.stage__header-continue:hover {
+  background: var(--tool-accent-deep);
+}
+
+.stage__intro {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stage__kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a8698;
+}
+
+.stage__lede {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #2c2938;
+  text-wrap: pretty;
+}
+
+/* The dashboard sits a layer above the header card. That one relationship is
+   the whole of this screen's design: it is why the header carries no gradient,
+   why the card is narrower than the product, and why the shadow below casts
+   upward. */
+.stage__dash {
+  position: relative;
+  z-index: 2;
+  padding: 6px 40px 140px;
+  will-change: transform;
+}
+
+/* The lift here is the product passing *over* the invitation. The upward layer
+   is what buys that — without it the dashboard's leading edge arrives on the
+   card flat, and the two read as one plane rather than two. The other two
+   layers restate `.vd`'s own edge and resting lift, because `box-shadow`
+   replaces rather than adds; scoped to this stage so stages 2 to 5 keep the
+   resting shadow and its place in the stacking tiers (`dashboard.css`). */
+.stage__dash .vd {
+  box-shadow:
+    0 -6px 30px rgba(40, 35, 70, 0.1),
+    0 18px 44px rgba(40, 35, 70, 0.14),
+    0 0 0 1px rgba(44, 41, 56, 0.07);
+}
+
+.stage__continue-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 0;
+  background: rgba(255, 255, 255, 0.7);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  z-index: 50;
+}
+
+.stage__continue {
+  display: block;
+  margin-left: auto;
+  margin-right: 22px;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  max-width: 1180px;
+}
+
+.stage__continue:hover {
+  background: var(--tool-accent-deep);
+}
+
+@media (max-width: 760px) {
+  .stage {
+    padding: 20px 0 36px;
+  }
+
+  .stage--contained {
+    padding: 0;
+  }
+
+  .stage__intro {
+    padding: 0 16px;
+  }
+
+  .stage__lede {
+    font-size: 15px;
+  }
+}

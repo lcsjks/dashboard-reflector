@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 2048 2048"
+     role="img"
+     aria-labelledby="title desc">
+  <title id="title">Reflector logo</title>
+  <desc id="desc">A rounded purple questionnaire card with three colored response indicators and a large question mark.</desc>
+
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3630d5"/>
+      <stop offset="0.55" stop-color="#3d32d6"/>
+      <stop offset="1" stop-color="#4635dc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Single rounded questionnaire card -->
+  <rect width="2048" height="2048" rx="430" fill="url(#brand)"/>
+  <rect x="160" y="160" width="1728" height="1728" rx="320" fill="#e6e4fc"/>
+
+  <!-- Inner artwork, visually centered within the panel -->
+  <g transform="translate(24 24)">
+    <!-- Colored indicators using the original purple-bar dimensions -->
+    <rect x="260" y="350" width="526" height="340" rx="170" fill="#10a542"/>
+    <rect x="260" y="870" width="756" height="308" rx="154" fill="#f58a00"/>
+    <rect x="260" y="1373" width="708" height="310" rx="155" fill="#e50d12"/>
+
+  <!-- Original question mark from reflector-logo-favicon(v3).svg,
+       uniformly scaled and positioned for this layout -->
+    <g transform="translate(930 270) scale(1.35) translate(-1240 -382)"
+       fill="url(#brand)">
+    <path d="M1531 382
+             C1659 382 1756 432 1815 535
+             C1838 577 1848 624 1846 671
+             C1844 748 1818 808 1774 853
+             L1650 972
+             C1623 998 1610 1031 1607 1069
+             C1603 1125 1568 1163 1519 1165
+             C1470 1167 1438 1127 1440 1070
+             C1442 998 1467 947 1499 906
+             C1530 868 1570 836 1598 807
+             C1642 762 1661 727 1660 688
+             C1659 620 1607 572 1534 572
+             C1468 572 1425 612 1414 674
+             C1406 723 1377 752 1336 753
+             C1285 755 1245 717 1244 666
+             C1240 502 1369 382 1531 382 Z"/>
+    <ellipse cx="1532.5" cy="1333" rx="120.5" ry="121"/>
+    </g>
+  </g>
+</svg>

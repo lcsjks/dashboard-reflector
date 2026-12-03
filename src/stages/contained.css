@@ -1,0 +1,198 @@
+/*
+ * The two closing steps of stage 3, where the dashboard stops being the screen
+ * and becomes one object on it.
+ *
+ * Every other step in the run argues *inside* the product: a card floats beside
+ * the row or the panel it is about, and the rest of the dashboard recedes. These
+ * two are about the product as a whole, and the earlier answer — dim all of it to
+ * 32% behind a centred card — asked the teacher to take a screen they could see
+ * maybe a third of and read it as one thing. Here it is shrunk until it fits,
+ * given a frame and a shadow, and surrounded by empty space; the step's text goes
+ * in that space rather than over the product. The claim is the layout.
+ *
+ * The CSS here is hand-written: the design it came from used inline styles and
+ * no framework classes, so there was nothing to vendor.
+ */
+
+.contained {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  padding: clamp(28px, 3.6vw, 64px) clamp(28px, 4.2vw, 76px);
+  gap: clamp(28px, 4vw, 76px);
+  /* The object gets the larger share: it has a fixed aspect and the text can
+     reflow, so any space taken off it comes straight off the fit scale. */
+  grid-template-columns: minmax(0, 1fr) 1.15fr;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  /* The shrink animation starts the frame at natural size, which is several
+     times the viewport. Clipped, that reads as the dashboard the teacher was
+     just looking at; unclipped it would throw scrollbars for a third of a
+     second and drag the page with it. */
+  overflow: hidden;
+}
+
+/* ── the text, beside the object rather than on it ──────────────────────── */
+
+.contained__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 1.5vw, 22px);
+  min-width: 0;
+  max-width: 660px;
+  /* The canvas is a fixed 100vh with no scroll of its own, so a long step would
+     otherwise be clipped mid-sentence on a short window. */
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* .contained__kicker is styled with the other kickers, in stage.css. */
+
+.contained__title {
+  margin: 0;
+  font-size: clamp(30px, 3.1vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #2c2938;
+  text-wrap: balance;
+}
+
+.contained__body {
+  margin: 0;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.6;
+  color: #4a4757;
+  text-wrap: pretty;
+}
+
+/* Ruled rather than numbered or bulleted: these are questions put to the screen
+   one at a time, not a list of things the dashboard lacks. The rules alone
+   separate them, so the text keeps the column's one left edge. */
+.contained__questions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contained__question {
+  display: flex;
+  padding-top: 15px;
+  border-top: 1px solid #dcd9ec;
+}
+
+.contained__question-text {
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.6;
+  color: #3a3745;
+  text-wrap: pretty;
+}
+
+/* The fourth Continue placement in the run, and not an exception to "Continue
+   lives in the card": here the text column *is* the card. It sits beside the
+   product, above the fold, and nothing is stacked under the dashboard. */
+.contained__continue {
+  margin-top: 6px;
+  padding: 12px 26px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.contained__continue:hover {
+  background: var(--tool-accent-deep);
+}
+
+/* ── the object ─────────────────────────────────────────────────────────── */
+
+.contained__slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 20px;
+}
+
+/* The frame is what turns a screen into an exhibit: bounded, lifted off the
+   page, and small enough to be seen at once. */
+.contained__frame {
+  flex: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f6f5fc;
+  box-shadow:
+    0 22px 60px rgba(40, 35, 70, 0.18),
+    0 0 0 1px rgba(44, 41, 56, 0.08);
+}
+
+/*
+ * `zoom`, deliberately, and not `transform: scale()`.
+ *
+ * `zoom` scales the layout box, so the frame wraps the shrunken product exactly
+ * and no empty space is left inside the radius. A transform would leave the box
+ * at full size and — the part that actually bites — would make this element the
+ * containing block for fixed and absolute descendants, and would desynchronise
+ * `getBoundingClientRect` from `offsetWidth`, which is the pair `StepCard`
+ * measures with. Nothing here uses `StepCard`, but the hazard is one edit away.
+ */
+.contained__object {
+  /* The dashboard's own width, so its internal container queries keep their
+     real breakpoints and the panel grid does not reflow as it shrinks. */
+  width: 1180px;
+}
+
+/* The lift here is the frame's, once. `.vd`'s own resting shadow is scaled by
+   the zoom and clipped by the frame's overflow, so it contributes nothing —
+   and would double the exhibit's lift the day either of those changes. */
+.contained__object .vd {
+  box-shadow: none;
+}
+
+/* ── stacked ────────────────────────────────────────────────────────────── */
+
+/* Below this there is no room for a column beside the object, so the argument
+   goes above it and the page scrolls. `ContainedShell` uses the same 900px to
+   decide to fit on width alone — reading a height back here would be a feedback
+   loop with the object it is sizing. */
+@media (max-width: 900px) {
+  .contained {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: start;
+    overflow: visible;
+  }
+
+  .contained__text {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .contained__slot {
+    height: auto;
+    align-items: center;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contained__frame,
+  .contained__text {
+    transition: none;
+  }
+}

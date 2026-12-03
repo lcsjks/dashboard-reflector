@@ -1,0 +1,40 @@
+/*
+ * Frame 0 of the class-overview reveal — see `reveal.ts`.
+ *
+ * Stage 1's welcome card and intro card sit over a blurred dashboard, and this
+ * is what that dashboard holds while they do: the frame, and neither of the two
+ * measured columns. The reveal then plays once the second card clears, so the
+ * two intro screens are the animation paused at its start rather than a
+ * different picture of the product.
+ *
+ * Only the score and completion columns are held, because only they are
+ * revealed — the four panels below the fold are chrome for this entrance and are
+ * drawn from the first screen. Held and never played is the one state that must
+ * not happen: nothing takes a class off a panel bar, so a rule that reached one
+ * would pin it at zero across all three screens and then pop it into place when
+ * the browse screen mounted.
+ *
+ * Scoped to `.stage--reveal-pre`, which only `Stage1ClassOverview` ever writes.
+ * Stages 2-5 render the same components and never see any of this.
+ *
+ * The browse screen deliberately does *not* carry the class. There, frame 0
+ * comes from `fill: "backwards"` on the animations themselves; a class that had
+ * to be taken off at play time would be fighting them for `transform`.
+ *
+ * Under reduced motion the reveal does not run, so its first frame must not be
+ * on screen either — hence the `no-preference` gate rather than a JS branch.
+ * The blanket `.vd * { animation: none }` rule in `dashboard.css` would not have
+ * helped: these are static declarations, not an animation.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage--reveal-pre .vd-progress__fill {
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+  }
+
+  .stage--reveal-pre .vd-pill__dot {
+    transform: scale(0);
+    opacity: 0;
+  }
+}

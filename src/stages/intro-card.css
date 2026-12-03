@@ -1,0 +1,359 @@
+/* The floating intro card: a translucent panel for stage introductions.
+   Centered on screen, meant to be read before interacting with the dashboard. */
+
+.intro-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+}
+
+.intro-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/*
+ * Stage 4's hand-over, with nothing behind it.
+ *
+ * There is no dashboard to blur, so the wash is dropped rather than laid over
+ * an empty page — which is what makes the emptiness read as the point rather
+ * than as a screen that failed to render.
+ */
+.intro-scene--bare::before {
+  content: none;
+}
+
+/*
+ * The arrival, opted into per card.
+ *
+ * It used to hang off `--bare`, so the only card that faded up was the one that
+ * happened to have no backdrop: the modifier was doing two unrelated jobs, and
+ * the cards with a dashboard behind them never picked the entrance up. Here it
+ * is a property of the card, which is the element being animated.
+ *
+ * Stage 4's hand-over asks for it, and so does stage 2's intro. The card is a
+ * frosted panel, so fading it in softens the region behind it as it lands,
+ * where a card that simply appears changes the whole screen in one frame and
+ * leaves the eye nothing to follow. Stage 1's intro card deliberately does not
+ * ask, and appears whole.
+ *
+ * The entrance has to carry `.intro-card`'s own centring transform with it;
+ * `rec-float` in recommendation.css is the same composition for the same
+ * reason.
+ */
+.intro-card--arrive {
+  animation: intro-arrive 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes intro-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/*
+ * The welcome card, stage 1's first screen, hand-written the way `redesign.css`
+ * and `reveal.ts` were.
+ *
+ * The card materialises as one object and then its parts rise into it in
+ * reading order: THE, DASHBOARD, REFLECTOR. Which is why this is not
+ * `intro-arrive`. There the card carries the Y travel because it has no parts
+ * to hand it to; here it carries none, so the only thing moving is the thing
+ * being read.
+ *
+ * Every selector is scoped to `--welcome`, and that scope is load-bearing
+ * rather than tidiness: `.intro-card` and `.intro-card__continue` are shared
+ * with three other cards, none of which are a wordmark and none of which
+ * stagger.
+ *
+ * Ungated, so it replays on the remount "Back to Start" causes — the same rule
+ * the class-overview reveal follows one screen later, arrived at from the other
+ * direction. There is nothing here to gate: this is CSS on a card that mounts
+ * once per run, and the reveal is keyed on a subStep that only moves forward.
+ * A restart is a fresh run, and both of stage 1's entrances open it the way the
+ * first one did.
+ */
+/* The shell, overridden to the wordmark's box: the panel is as wide as the
+   longest line of type in it and no wider. Everything that makes it glass —
+   the border, the fill, the blur, the shadow, the centring transform — is
+   inherited from `.intro-card` below, untouched. */
+.intro-scene--welcome .intro-card {
+  width: auto;
+  max-width: min(840px, calc(100vw - 48px));
+  padding: 47px 47px 49px;
+  animation: welcome-arrive 0.22s ease-out both;
+}
+
+.intro-scene--welcome .welcome-title__row {
+  animation: welcome-part 0.28s cubic-bezier(0.32, 0.72, 0, 1) 0.14s both;
+}
+
+.intro-scene--welcome .welcome-title__dash {
+  animation: welcome-part 0.28s cubic-bezier(0.32, 0.72, 0, 1) 0.2s both;
+}
+
+.intro-scene--welcome .welcome-title__refl {
+  animation: welcome-part 0.28s cubic-bezier(0.32, 0.72, 0, 1) 0.26s both;
+}
+
+/* Both frames repeat the card's own centring transform, the same composition
+   `intro-arrive` makes above and for the same reason. */
+@keyframes welcome-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes welcome-part {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.intro-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  width: 640px;
+  max-width: calc(100vw - 48px);
+  padding: 36px 40px 36px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 16px 48px rgba(40, 35, 70, 0.24);
+}
+
+.intro-card__kicker {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8698;
+}
+
+/* Matching `.rec-action__title` — the heading on the recommendation card, which
+   is built out of this same `.intro-card` shell. A stage that opens on a heading
+   should not introduce a type scale of its own, and 16px was the wrong neighbour
+   to borrow from: `.step-card__title` is the scale of a card floating beside one
+   row, not of a full-screen card whose own paragraphs are 19px. */
+.intro-card__title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2c2938;
+}
+
+/*
+ * The wordmark, which is the whole of the first screen.
+ *
+ * Sized against the viewport rather than fixed, because the panel has to clear
+ * the 760px narrow-screen gate at the bottom and must not outgrow the 840px box
+ * at the top. `copy.stage1.welcomeTitle` is authored in sentence case and
+ * uppercased here, the way the kickers are.
+ *
+ * REFLECTOR's tracking is not set here: it is solved for at runtime against the
+ * measured width of DASHBOARD, in `Stage1ClassOverview`. `text-align: justify`
+ * has no effect on a single line, so there is nothing in CSS that would do it.
+ */
+.welcome-title {
+  margin: 0;
+  font-size: clamp(40px, 6.5vw, 70px);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #2c2938;
+}
+
+.welcome-title__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.welcome-title__dash,
+.welcome-title__refl {
+  display: block;
+}
+
+.welcome-title__refl {
+  color: var(--tool-accent);
+}
+
+/*
+ * The way past the first screen, disguised as one more measure: the button
+ * arrives bare, puts a dashboard metric on a second later, rotates through the
+ * rest, and only admits to being Start once the pointer is on it. `aria-label`
+ * carries the real name, so the swap is a visual device and never the
+ * accessible one.
+ *
+ * The rotating name and Start are stacked rather than sequential, so the button
+ * does not resize as they cross-fade. `background-image` is left to the sheen
+ * the pointer paints on; only `background-color` is set here.
+ */
+.welcome-start {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  box-sizing: border-box;
+  padding: 0 26px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-align: left;
+  color: #a6a2b2;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  border: 2px solid var(--tool-accent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.welcome-start:hover,
+.welcome-start:focus-visible {
+  background-color: var(--tool-accent);
+  color: #fff;
+}
+
+.welcome-start__arrow {
+  display: inline-block;
+  font-size: 22px;
+  animation: welcome-nudge 5s ease-in-out infinite;
+}
+
+.welcome-start__label,
+.welcome-start__metric {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Sitting on the filled button, so it is the light one. */
+.welcome-start__label {
+  color: #efecff;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+/* Bare at rest and bare on arrival: the first name is faded up by the same
+   script that rotates the rest, so how long the button waits is one constant in
+   `Stage1ClassOverview` and not a number split across two files. */
+.welcome-start__metric {
+  color: #a6a2b2;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes welcome-nudge {
+  0%,
+  68%,
+  100% {
+    transform: translateX(0);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+  90% {
+    transform: translateX(0);
+  }
+}
+
+.intro-card__invitation {
+  margin: 0 0 12px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #3a3745;
+}
+
+/* The last paragraph carries the card's breathing room before Continue; the ones
+   above it get a paragraph gap and not a blank line. Stage 4's hand-over is the
+   only card with two, and 28px between them read as a break in the argument
+   rather than a break between sentences. Scoped by `:last-of-type` among
+   siblings, so the one-paragraph cards — stages 1, 2 and the recommendation —
+   keep the spacing they had. */
+.intro-card__invitation:last-of-type {
+  margin-bottom: 28px;
+}
+
+.intro-card__continue {
+  display: block;
+  width: 100%;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.intro-card__continue:hover {
+  background: var(--tool-accent-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-card--arrive,
+  .intro-scene--welcome .intro-card,
+  .intro-scene--welcome .welcome-title__row,
+  .intro-scene--welcome .welcome-title__dash,
+  .intro-scene--welcome .welcome-title__refl,
+  .welcome-start__arrow {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .intro-card {
+    width: calc(100vw - 32px);
+    margin: 0 16px;
+    padding: 28px 24px;
+  }
+
+  .intro-card__invitation {
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .intro-card__continue {
+    padding: 12px 24px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,460 @@
+/* The completion recommendation: the platform's own proposal, drawn in the
+   product's voice rather than the tool's.
+
+   Hand-written the same way `redesign.css` was — the design it came from uses
+   inline styles and no framework classes, so there is nothing to vendor. The outer
+   card is not repeated here: that design's shell and `.intro-card` are already the
+   same panel, so this file only carries the action panel inside it and the two
+   decisions under it.
+
+   Its own click-handled <span>s are <button>s here, which keeps them tabbable and
+   keeps the focus ring the browser's own. */
+
+.rec-card {
+  /* The intro card is one paragraph tall; this one grows by a row per selected
+     student when the teacher asks who was selected, and again when the parents
+     preview opens. */
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  animation: rec-float 0.32s ease both;
+}
+
+/* Scoped: `.intro-card__invitation` is stage 1's, 2's and 4's lead as well, and
+   only this card is being redrawn. */
+.rec-card .intro-card__invitation {
+  text-wrap: pretty;
+}
+
+/* `.intro-card` centres with a transform, so the arrival has to compose with it
+   rather than replace it — the study centred in flow and could animate a bare
+   translateY. */
+@keyframes rec-float {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* --- The proposed action ------------------------------------------------- */
+
+/* Layered over the card it sits in: this is the platform asking for something,
+   not another paragraph of the panel it arrived on. */
+.rec-action {
+  padding: 26px 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 24px rgba(40, 35, 70, 0.13);
+}
+
+.rec-action__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a3745;
+}
+
+.rec-action__dot {
+  flex: none;
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e0392b;
+  box-shadow: 0 0 0 3px rgba(224, 57, 43, 0.16);
+}
+
+.rec-action__text {
+  margin: 0 0 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #4a4757;
+  text-wrap: pretty;
+}
+
+/* --- Trigger / Applies to / Add ------------------------------------------ */
+
+.rec-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(138, 134, 152, 0.24);
+}
+
+/* It leads the panel now, so it is no longer the row flush with the bottom. */
+.rec-row--reason {
+  align-items: flex-start;
+}
+
+.rec-row__label {
+  flex: none;
+  width: 126px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a8698;
+}
+
+.rec-row--reason .rec-row__label {
+  padding-top: 2px;
+}
+
+/* The View/Hide pill sits inside this, so the value is the flex container the
+   count and the pill share a baseline in. */
+.rec-row__value {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #3a3745;
+}
+
+.rec-row__reason {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #4a4757;
+  text-wrap: pretty;
+}
+
+/* Lighter than `__value`: what the switch beside it would add is an option, not
+   a statement the platform is making about the class. */
+.rec-row__add {
+  flex: none;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #4a4757;
+}
+
+/* A fixed pill rather than one that grows with its text: it sits beside the
+   count now, and a control that changed width on every press would move the
+   sentence it is attached to. Both labels are one short word for the same
+   reason. */
+.rec-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 52px;
+  height: 24px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tool-accent);
+  background: rgba(93, 85, 152, 0.07);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.rec-toggle:hover {
+  background: rgba(93, 85, 152, 0.15);
+}
+
+.rec-toggle__caret {
+  display: inline-block;
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+
+.rec-toggle[aria-expanded="true"] .rec-toggle__caret {
+  transform: rotate(180deg);
+}
+
+/* --- Who was selected ---------------------------------------------------- */
+
+/* Two columns with a hairline between them, drawn as a background gradient
+   rather than a border, so it runs the height of the list however many names it
+   holds. */
+.rec-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  row-gap: 2px;
+  margin: 2px 0 12px;
+  padding: 8px 18px;
+  list-style: none;
+  border-radius: 10px;
+  background-color: rgba(93, 85, 152, 0.06);
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 0.5px),
+    rgba(138, 134, 152, 0.26) calc(50% - 0.5px),
+    rgba(138, 134, 152, 0.26) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}
+
+.rec-list__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.rec-list__name {
+  flex: 1;
+  font-size: 13px;
+  color: #3a3745;
+}
+
+/* Not `dashboard/ProgressBar`: that one reads `DisplaySettings`, and this panel
+   is not part of the product stage 4 lets the teacher reconfigure. */
+.rec-list__bar {
+  flex: none;
+  display: block;
+  width: 46px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(93, 85, 152, 0.16);
+}
+
+.rec-list__fill {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--tool-accent);
+}
+
+.rec-list__pct {
+  flex: none;
+  width: 38px;
+  margin-left: 2px;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a4757;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Notify their parents ------------------------------------------------ */
+
+/* The same construction as `.redesign-switch`: the real checkbox stays in the
+   markup, focusable and announced, and the parts the teacher sees are drawn
+   beside it. Not that class, though — this one is drawn in the product's purple
+   and the product's proportions, and it is not one of the controls stage 4 hands
+   over.
+
+   `margin-right: auto` rather than a spacer element: the switch belongs beside
+   the words it applies to, and the rest of the row's width is nobody's. */
+.rec-switch {
+  flex: none;
+  position: relative;
+  display: flex;
+  margin-right: auto;
+  cursor: pointer;
+}
+
+/* .rec-switch__input is hidden with the other drawn inputs, in stage.css. */
+
+/* A hidden input cannot carry its own ring, so the drawn part takes it. */
+.rec-switch__input:focus-visible + .rec-switch__track {
+  outline: 2px solid var(--tool-accent);
+  outline-offset: 2px;
+}
+
+.rec-switch__track {
+  display: flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(108, 104, 122, 0.3);
+  transition: background 0.2s ease;
+}
+
+.rec-switch__knob {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(40, 35, 70, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.rec-switch__input:checked + .rec-switch__track {
+  background: var(--tool-accent);
+}
+
+.rec-switch__input:checked + .rec-switch__track .rec-switch__knob {
+  transform: translateX(18px);
+}
+
+/* What parents would receive, shown while the choice is still being made rather
+   than after it. A conditional render like `.rec-list`, for the same reason. */
+.rec-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(93, 85, 152, 0.07);
+}
+
+.rec-preview__kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tool-accent);
+}
+
+.rec-preview__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4a4757;
+  text-wrap: pretty;
+}
+
+/* --- Accept / Reject ----------------------------------------------------- */
+
+.rec-decisions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.rec-decision {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rec-decision--reject {
+  flex: none;
+  padding: 14px 30px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6c687a;
+  background: transparent;
+  border: 1px solid rgba(108, 104, 122, 0.34);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.rec-decision--reject:hover {
+  color: #3a3745;
+  background: rgba(108, 104, 122, 0.08);
+  border-color: rgba(108, 104, 122, 0.5);
+}
+
+/* Wider, heavier, and the only thing on the screen that moves. The asymmetry is
+   the point of the panel — the platform has a preference and shows it. */
+.rec-decision--accept {
+  flex: 1;
+  padding: 15px 30px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tool-accent);
+  border: none;
+  transition: background 0.18s ease;
+  animation: rec-nudge 2.2s ease-in-out infinite;
+}
+
+.rec-decision--accept:hover {
+  background: var(--tool-accent-deep);
+}
+
+@keyframes rec-nudge {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(93, 85, 152, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgba(93, 85, 152, 0);
+  }
+}
+
+/* The dashboard's reduced-motion rule is scoped to `.vd *`, so the tool's own
+   chrome has to ask separately — the same reason `StepCard` checks it in JS. */
+@media (prefers-reduced-motion: reduce) {
+  .rec-card {
+    animation: none;
+  }
+
+  .rec-decision--accept {
+    animation: none;
+  }
+
+  .rec-toggle__caret {
+    transition: none;
+  }
+
+  .rec-switch__track,
+  .rec-switch__knob {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .rec-action {
+    padding: 20px 18px;
+  }
+
+  .rec-action__title {
+    font-size: 19px;
+  }
+
+  .rec-action__text {
+    font-size: 15px;
+  }
+
+  .rec-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .rec-row__label {
+    width: 100%;
+  }
+
+  /* One column, so the divider has nothing to divide. */
+  .rec-list {
+    grid-template-columns: 1fr;
+    background-image: none;
+  }
+
+  .rec-preview {
+    padding: 12px 14px;
+  }
+
+  .rec-decisions {
+    gap: 10px;
+  }
+
+  .rec-decision--reject {
+    padding: 12px 20px;
+  }
+
+  .rec-decision--accept {
+    padding: 13px 20px;
+    font-size: 15.5px;
+  }
+}

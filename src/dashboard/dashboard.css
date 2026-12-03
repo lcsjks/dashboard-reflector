@@ -1,0 +1,1113 @@
+/*
+ * The vendor product's own look. Visual fidelity is a functional requirement
+ * here, not polish: a dashboard that reads as a prototype gets treated like
+ * one, and the reveals in stage 2 lose their force.
+ *
+ * Everything is scoped under .vd so the tool's own chrome can look like
+ * something else entirely without fighting these rules.
+ */
+
+.vd {
+  /* surfaces */
+  --vd-brand: #5b5fc7;
+  --vd-brand-deep: #4548a8;
+  --vd-brand-soft: #8b8ad6;
+  --vd-shell: #f6f5fc;
+  --vd-surface: #ffffff;
+  --vd-border: #e8e6f4;
+  --vd-line: #efeef7;
+  --vd-track: #efeef7;
+
+  /* ink */
+  --vd-ink: #242424;
+  --vd-ink-soft: #6b6b6b;
+  --vd-ink-mute: #9a99a5;
+  --vd-ink-body: #4a4a4a;
+
+  /* bands */
+  --vd-green: #237b4b;
+  --vd-green-dot: #3a9c66;
+  --vd-green-tint: #eef7f1;
+  --vd-green-ink: #1f6b43;
+  --vd-amber: #c98a12;
+  --vd-amber-tint: #fdf6e7;
+  --vd-amber-ink: #8a5c07;
+  --vd-red: #c4314b;
+  --vd-red-tint: #fdf1f3;
+  --vd-red-ink: #a4262c;
+
+  /* access-time bins — tinted by hour, not by value. The night bins borrow the
+     band palette outright: the 22:00 bar is painted the same red as a "needs
+     help" pill, which is the whole exhibit. */
+  --vd-bin-early: #dedcf0;
+  --vd-bin-peak: #5b5fc7;
+  --vd-bin-night: var(--vd-red);
+  /* The afternoon caption sits in the tint of the bars it explains, the way
+     the night one sits in the red of its own. */
+  --vd-bin-peak-tint: #f1f1fb;
+  --vd-bin-peak-ink: #3f4287;
+
+  --vd-radius: 20px;
+  --vd-radius-card: 16px;
+  --vd-pad: 22px;
+
+  max-width: 1180px;
+  margin: 0 auto;
+  /* Stage 4 narrows the dashboard to make room for the control panel, so the
+     panel grid has to size against this box rather than the window. */
+  container-type: inline-size;
+  background: var(--vd-shell);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  /* The page behind the product is #f0eff7 and the shell is #f6f5fc, so
+     without this the dashboard is held off the page by a hairline border
+     alone — the only flat object in a run where every panel is lifted.
+     Deliberately below the floating tier (.step-card 0.2, .intro-card 0.24)
+     and below stage 3's .contained__frame (0.18): a card over the dashboard
+     must still read as over it, and the frame's lift must still read as a
+     lift. */
+  box-shadow:
+    0 2px 6px rgba(36, 36, 64, 0.05),
+    0 14px 34px rgba(36, 36, 64, 0.09);
+  overflow: hidden;
+  color: var(--vd-ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.vd-spacer {
+  flex: 1;
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+
+.vd-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 18px var(--vd-pad);
+  background: var(--vd-brand);
+  color: #ffffff;
+}
+
+.vd-header__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vd-header__count {
+  font-size: 13.5px;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Decorative and deliberately inert — see DashboardHeader. */
+.vd-range {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 3px;
+  font-size: 13px;
+}
+
+.vd-range__opt {
+  padding: 5px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.vd-range__opt--on {
+  background: #ffffff;
+  color: var(--vd-brand-deep);
+  font-weight: 600;
+}
+
+.vd-share {
+  font-size: 13px;
+  font-weight: 600;
+  background: #ffffff;
+  color: var(--vd-brand-deep);
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ── cards ──────────────────────────────────────────────────────────────── */
+
+.vd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px var(--vd-pad) var(--vd-pad);
+}
+
+.vd-card {
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-card);
+}
+
+.vd-panel {
+  padding: 16px 18px 18px;
+}
+
+.vd-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--vd-ink);
+}
+
+.vd-card__subtitle {
+  margin: 2px 0 12px;
+  font-size: 12.5px;
+  color: var(--vd-ink-soft);
+}
+
+/* ── class table ────────────────────────────────────────────────────────── */
+
+.vd-table-card {
+  overflow: hidden;
+}
+
+.vd-table-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 14px 20px 12px;
+}
+
+.vd-table-head .vd-card__subtitle {
+  margin: 0;
+}
+
+.vd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  color: var(--vd-ink);
+}
+
+.vd-table thead tr {
+  background: var(--vd-shell);
+}
+
+.vd-table th {
+  padding: 9px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  color: #5b5b6b;
+}
+
+.vd-th--rank { width: 52px; padding-left: 20px; }
+.vd-th--student { width: 22%; }
+.vd-th--score { width: 20%; }
+.vd-th--time { width: 18%; text-align: right; padding-right: 20px; }
+
+.vd-row {
+  border-top: 1px solid var(--vd-line);
+}
+
+.vd-cell {
+  padding: 7px 10px;
+  vertical-align: middle;
+}
+
+.vd-cell--rank {
+  padding-left: 20px;
+  color: var(--vd-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-cell--time {
+  padding-right: 20px;
+  text-align: right;
+  color: var(--vd-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vd-avatar {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: #eceafb;
+  color: var(--vd-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.vd-student__name {
+  font-weight: 600;
+}
+
+/* ── score pill ─────────────────────────────────────────────────────────── */
+
+.vd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 11px 4px 9px;
+  border-radius: 999px;
+}
+
+.vd-pill__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.vd-pill__score {
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-pill__band {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.vd-pill--green { background: var(--vd-green-tint); color: var(--vd-green-ink); }
+.vd-pill--green .vd-pill__dot { background: var(--vd-green-dot); }
+.vd-pill--amber { background: var(--vd-amber-tint); color: var(--vd-amber-ink); }
+.vd-pill--amber .vd-pill__dot { background: var(--vd-amber); }
+.vd-pill--red { background: var(--vd-red-tint); color: var(--vd-red-ink); }
+.vd-pill--red .vd-pill__dot { background: var(--vd-red); }
+
+/* ── progress bar ───────────────────────────────────────────────────────── */
+
+.vd-progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.vd-progress__track {
+  flex: 1;
+  min-width: 60px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vd-track);
+  overflow: hidden;
+}
+
+.vd-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vd-brand);
+}
+
+.vd-progress__value {
+  width: 34px;
+  flex: none;
+  color: var(--vd-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── panels ─────────────────────────────────────────────────────────────── */
+
+.vd-panels {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 14px;
+}
+
+/* access time */
+
+.vd-hist {
+  --vd-hist-gap: 4px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--vd-hist-gap);
+  height: 64px;
+  /* Capped so the panel can go full width without the bars widening into
+     blocks — twelve two-hour bins should still read as a day. */
+  max-width: 480px;
+}
+
+/* Full-height hover target: the shortest bin renders about 3px tall and would
+   otherwise be almost impossible to point at. */
+.vd-hist__slot {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* The three red bins are one element so the spotlight can ring them together.
+   The flex-basis is the band's own two gaps, which is what makes its bars come
+   out exactly as wide as the nine outside it: nine outer gaps plus two inner
+   ones is the eleven the flat row had, and 9 + 3 shares of the rest is the
+   twelve it had. The histogram must not move by a pixel for a wrapper that is
+   unlit in every stage but one. */
+.vd-hist__band {
+  display: flex;
+  min-width: 0;
+  align-items: flex-end;
+  height: 100%;
+  gap: var(--vd-hist-gap);
+  flex: 3 1 calc(2 * var(--vd-hist-gap));
+}
+
+.vd-hist__bar {
+  width: 100%;
+  /* A bin nobody logged into gets a stub rather than nothing. An empty slot
+     reads as a chart that failed to draw; a nub reads as a quiet hour. */
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+}
+
+.vd-hist__bar--early { background: var(--vd-bin-early); }
+.vd-hist__bar--peak { background: var(--vd-bin-peak); }
+.vd-hist__bar--night { background: var(--vd-bin-night); }
+
+.vd-hist__axis {
+  display: flex;
+  justify-content: space-between;
+  max-width: 480px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--vd-ink-mute);
+}
+
+.vd-caption {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Boxed like the night alert below it, in the afternoon bars' own tint. The two
+   sentences say the same kind of thing about the same histogram, so neither
+   should read as the aside of the other. */
+.vd-caption--after-school {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--vd-bin-peak-tint);
+  color: var(--vd-bin-peak-ink);
+}
+
+/* The ring's own 8px would cut inside the box's corners. */
+.vd-caption--after-school.vd-anchor--lit {
+  border-radius: 12px;
+}
+
+/* streak + hints share a bar-list */
+
+.vd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vd-bars__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.vd-bars__name {
+  width: 75px;
+  flex: none;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vd-bars__track {
+  flex: 1;
+  min-width: 40px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--vd-track);
+  overflow: hidden;
+}
+
+.vd-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.vd-bars__fill--green { background: var(--vd-green); }
+.vd-bars__fill--red { background: var(--vd-red); }
+.vd-bars__fill--brand { background: var(--vd-brand-soft); }
+
+.vd-bars__value {
+  width: 42px;
+  flex: none;
+  text-align: right;
+  color: var(--vd-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-bars__value--tight {
+  width: 28px;
+  font-weight: 700;
+  color: var(--vd-ink);
+}
+
+.vd-alert {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--vd-red-tint);
+  color: #7a2130;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* hints headline figure */
+
+.vd-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.vd-stat__value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vd-brand);
+}
+
+.vd-stat__label {
+  font-size: 13px;
+  color: var(--vd-ink-soft);
+}
+
+/* time per task */
+
+.vd-buckets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.vd-bucket {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  min-height: 150px;
+}
+
+.vd-bucket--fast { background: var(--vd-green-tint); }
+.vd-bucket--middle { background: #f4f4fc; }
+.vd-bucket--slow { background: var(--vd-red-tint); }
+
+.vd-bucket__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.vd-bucket__roster {
+  margin: 0;
+  min-height: 36px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--vd-ink-soft);
+}
+
+.vd-bucket__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 30px;
+  margin-top: 2px;
+}
+
+.vd-bucket__dot {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* An 11px circle is a mean target; widen it without moving anything. */
+.vd-bucket__dot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.vd-bucket--fast .vd-bucket__dot { background: var(--vd-green-dot); }
+.vd-bucket--middle .vd-bucket__dot { background: var(--vd-brand); }
+.vd-bucket--slow .vd-bucket__dot { background: var(--vd-red); }
+
+.vd-bucket__count {
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-size: 13px;
+  color: var(--vd-ink-body);
+}
+
+/* ══ hover ════════════════════════════════════════════════════════════════
+   Nothing here is clickable. These exist because a dashboard where nothing
+   answers the mouse is the tell that gives a mockup away, and stage 1 depends
+   on this not reading as a mockup.
+
+   The whole block is gated on a real pointer. On a touch screen a tap latches
+   :hover, which would leave tooltips stuck open with no way to dismiss them.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@media (hover: hover) and (pointer: fine) {
+  /* One tooltip, driven by [data-tip], shared by the histogram and the dots. */
+  .vd [data-tip] {
+    position: relative;
+  }
+
+  .vd [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--vd-ink);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(36, 36, 36, 0.22);
+  }
+
+  /* .vd clips its overflow, so the outermost tooltips are pinned to their edge
+     rather than centred, or they would be cut in half. */
+  /* Scoped to the direct children, or the first bin of the night band would
+     pin its tooltip to the left as though it were 06:00. The last-child rule
+     below is deliberately unscoped: 04:00 is the band's last child now. */
+  .vd-hist > .vd-hist__slot:first-child:hover::after,
+  .vd-bucket__dot:first-child:hover::after {
+    left: 0;
+    transform: none;
+  }
+
+  .vd-hist__slot:last-child:hover::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  /* 1 — class table rows */
+  .vd-row {
+    transition: background-color 120ms ease;
+  }
+
+  .vd-row:hover {
+    background: color-mix(in srgb, var(--vd-brand) 5%, transparent);
+  }
+
+  /* 2 — access-time bins */
+  .vd-hist__bar {
+    transition: filter 120ms ease;
+  }
+
+  .vd-hist__slot:hover .vd-hist__bar {
+    filter: brightness(0.92);
+  }
+
+  /* 3 — time-per-task dots */
+  .vd-bucket__dot {
+    transition: transform 100ms ease, box-shadow 100ms ease;
+  }
+
+  .vd-bucket__dot:hover {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 3px rgba(36, 36, 36, 0.14);
+  }
+
+  /* The decorative header controls. Background only — deliberately no
+     cursor: pointer, because clicking them does nothing and always will. */
+  .vd-range__opt:not(.vd-range__opt--on):hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .vd-share:hover {
+    background: #f1f0fa;
+  }
+
+  .vd-range__opt,
+  .vd-share {
+    transition: background-color 120ms ease;
+  }
+}
+
+/* In the stacked layout a row is a bordered card, so it lifts by its edge
+   rather than its fill. */
+@media (hover: hover) and (pointer: fine) and (max-width: 760px) {
+  .vd-row:hover {
+    background: transparent;
+    border-color: var(--vd-brand-soft);
+  }
+}
+
+/* ══ responsive ═══════════════════════════════════════════════════════════
+   Three steps. At laptop width the access-time panel takes the full row and
+   the other two sit beneath it; at tablet width every panel is full width and
+   the buckets stack; at phone width the class table stops being a table and
+   becomes one card per student, since five columns cannot survive 400px.
+
+   One pair of classes carries every long/short swap in the table — the three
+   column headings, the student names and the learning times. Both spellings are
+   in the markup and the product's own width picks one, so nothing has to be
+   threaded through a prop or measured in JS. The swap is keyed to the container
+   and not the window, because in stage 4 the dashboard is narrower than the
+   screen: see the container block at the foot of this file.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.vd-tight-only {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .vd-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Hints takes the full row rather than access time: a bar list stretches
+     gracefully, a twelve-bin histogram does not. */
+  .vd-panels > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .vd {
+    --vd-pad: 16px;
+    border-radius: 16px;
+  }
+
+  .vd-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .vd-buckets {
+    grid-template-columns: 1fr;
+  }
+
+  .vd-bucket {
+    min-height: 0;
+  }
+
+  .vd-bucket__roster {
+    min-height: 0;
+  }
+
+  .vd-bucket__dots {
+    min-height: 0;
+  }
+
+  .vd-header {
+    padding: 16px var(--vd-pad);
+  }
+
+  .vd-header__title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The header's decorative controls are the first thing to go: they are inert
+     anyway, and on a phone they crowd out the class name. */
+  .vd-header {
+    gap: 8px 12px;
+  }
+
+  .vd-header .vd-spacer {
+    display: none;
+  }
+
+  .vd-range,
+  .vd-share {
+    font-size: 12px;
+  }
+
+  .vd-range__opt {
+    padding: 4px 10px;
+  }
+
+  .vd-table-head {
+    padding: 14px 14px 12px;
+  }
+
+  .vd-table thead {
+    /* Hidden rather than removed: the cells carry their own labels below. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .vd-table,
+  .vd-table tbody {
+    display: block;
+  }
+
+  .vd-row {
+    display: grid;
+    /* One column: the rank went at the 860px tier, which any viewport this
+       narrow has already crossed. The rules below are what is left of the
+       two-column card, kept consistent rather than kept working — this whole
+       block sits behind the narrow-screen gate and is never painted. */
+    grid-template-columns: 1fr;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+    margin: 0 14px 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--vd-border);
+    border-radius: 14px;
+  }
+
+  .vd-row:first-child {
+    margin-top: 2px;
+  }
+
+  .vd-cell {
+    padding: 0;
+  }
+
+  .vd-cell--rank {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 12.5px;
+  }
+
+  .vd-cell--rank::before {
+    content: "#";
+  }
+
+  .vd-cell--student {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .vd-cell--score,
+  .vd-cell--progress,
+  .vd-cell--time {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 7px;
+    border-top: 1px solid var(--vd-line);
+    text-align: left;
+  }
+
+  .vd-cell--score::before,
+  .vd-cell--progress::before,
+  .vd-cell--time::before {
+    content: attr(data-label);
+    flex: none;
+    font-size: 12px;
+    color: var(--vd-ink-soft);
+  }
+
+  .vd-cell--time {
+    padding-right: 0;
+  }
+
+  .vd-progress {
+    flex: 1;
+    max-width: 240px;
+  }
+
+  .vd-bars__name {
+    width: 70px;
+  }
+}
+
+@media (max-width: 460px) {
+  .vd {
+    --vd-pad: 12px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    font-size: 13px;
+  }
+
+  .vd-header__title {
+    font-size: 17px;
+  }
+
+  .vd-row {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+
+  .vd-hist {
+    --vd-hist-gap: 3px;
+    height: 56px;
+  }
+
+  .vd-stat__value {
+    font-size: 26px;
+  }
+}
+
+/* The dashboard is dense by design; honour a reduced-motion preference by
+   never animating anything, which is already the case, and keep the layout
+   readable when the user has zoomed the page text. */
+@media (prefers-reduced-motion: reduce) {
+  .vd * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* spotlight ------------------------------------------------------------------
+   A stage names the anchor ids the teacher should be looking at; everything
+   else anchored on the dashboard recedes. The dashboard chrome that carries no
+   anchor — the header — is deliberately left alone, so the product still reads
+   as itself while a step is being made about it. */
+
+.vd-anchor {
+  transition: opacity 0.28s ease, filter 0.28s ease, box-shadow 0.28s ease;
+}
+
+/* Dim only when the step lights nothing at all. That is the two closing steps
+   of stage 3, whose subject is the product as a whole rather than any part of
+   it, and which mark every anchor dim and light none. It is also every
+   column-anchored step, because a column is lit by a class on the table and so
+   never produces a `.vd-anchor--lit` element — see the cell rules below, which
+   are what keep the lit column itself out of the recede. Whenever something IS
+   lit the ring alone does the pointing, which is the b7d8172 decision to stop
+   dimming rows. The :not(:has()) is what keeps both true at once, and it keeps
+   the dashboard from having to be told which case it is in. */
+.vd--spotlighting:not(:has(.vd-anchor--lit)) .vd-anchor--dim {
+  opacity: 0.32;
+  filter: saturate(0.45);
+}
+
+.vd-anchor--lit {
+  position: relative;
+  z-index: 1;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--vd-brand), 0 4px 18px rgba(91, 95, 199, 0.22);
+}
+
+/* A lit table row cannot take a ring — a `tr` box-shadow is clipped by the
+   cells — so it is lit with a wash and a left edge instead. */
+tr.vd-anchor--lit {
+  box-shadow: none;
+  background: rgba(91, 95, 199, 0.09);
+  outline: 2px solid var(--vd-brand);
+  outline-offset: -2px;
+}
+
+/* Columns light per-cell, driven by the class ClassTable puts on the table. */
+.vd-table--lit-score .vd-cell--score,
+.vd-table--lit-progress .vd-cell--progress,
+.vd-table--lit-time .vd-cell--time {
+  background: rgba(91, 95, 199, 0.1);
+  box-shadow: inset 2px 0 0 var(--vd-brand), inset -2px 0 0 var(--vd-brand);
+}
+
+.vd-table--lit-score .vd-th--score,
+.vd-table--lit-progress .vd-th--progress,
+.vd-table--lit-time .vd-th--time {
+  color: var(--vd-brand);
+  font-weight: 700;
+  background: rgba(91, 95, 199, 0.15);
+  border-radius: 4px;
+}
+
+/* A dim row must not out-paint a lit column, and that cannot be said on the cell
+   alone: `opacity` on a `tr` is a group its cells cannot climb back out of, and
+   `filter` behaves the same way. An `opacity: 1` on the lit cell sat here for a
+   while doing nothing for exactly that reason, which is why the progress bars
+   and their percentages came out grey under the card that is about them.
+   So when a column is lit the row hands its recede down to its own cells, and
+   the lit column's cell keeps out of it. Gated on the same :not(:has()) as the
+   recede itself: a step that lights a column *and* a row still dims nothing. */
+.vd--spotlighting:not(:has(.vd-anchor--lit))
+  :is(.vd-table--lit-score, .vd-table--lit-progress, .vd-table--lit-time)
+  tr.vd-anchor--dim {
+  opacity: 1;
+  filter: none;
+}
+
+.vd--spotlighting:not(:has(.vd-anchor--lit))
+  :is(.vd-table--lit-score, .vd-table--lit-progress, .vd-table--lit-time)
+  tr.vd-anchor--dim > .vd-cell {
+  opacity: 0.32;
+  filter: saturate(0.45);
+  transition: opacity 0.28s ease, filter 0.28s ease;
+}
+
+.vd--spotlighting:not(:has(.vd-anchor--lit)) .vd-table--lit-score tr.vd-anchor--dim > .vd-cell--score,
+.vd--spotlighting:not(:has(.vd-anchor--lit)) .vd-table--lit-progress tr.vd-anchor--dim > .vd-cell--progress,
+.vd--spotlighting:not(:has(.vd-anchor--lit)) .vd-table--lit-time tr.vd-anchor--dim > .vd-cell--time {
+  opacity: 1;
+  filter: none;
+}
+
+/* The night band is a flex child with no box of its own, so it rings tight
+   around the red bars — the region the colour rule applies to, and so the
+   region stage 2's closing step is about. */
+.vd-hist__band.vd-anchor--lit {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--vd-brand);
+}
+
+/* ═══ stage 4: switching parts of the product off ═════════════════════════
+   Blanking, not unmounting. `.vd-panel` has no min-height and the score cell
+   carries the pill's padding, so a panel or a column that stops rendering takes
+   its space with it — three emptied panels would collapse the grid row they sit
+   in. Hidden content still occupies its box, which keeps the dashboard exactly
+   the shape it was while the knowledge drains out of it. `visibility` also
+   leaves the a11y tree and the hover targets, so tooltips and screen readers
+   agree with what is on screen.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.vd-blank {
+  visibility: hidden;
+}
+
+/* Below 760px the table stops being a table and each cell prints its own field
+   name from a pseudo-element. That label belongs to the cell, not to the blanked
+   value inside it, so it has to be told to go too. */
+.vd-cell:has(> .vd-blank)::before {
+  visibility: hidden;
+}
+
+/* The composite with no verdict on it. Same padding and same type size as a
+   coloured pill, so the row height does not move when the colours come off. */
+.vd-pill--plain {
+  color: var(--vd-ink);
+}
+
+/* Neutral is the middle bucket's own tint, not a fourth colour: the groups stay
+   visible as groups and stop being a ranking. */
+.vd-bucket--neutral {
+  background: #f4f4fc;
+}
+
+/* The panel grid's breakpoints are on the viewport, which is right for stages
+   1-3 where the dashboard is always 1180px. In stage 4 it shares the row with
+   the control panel and is narrower than the window, so it has to respond to its
+   own width as well. The media queries above stay as the fallback. */
+@container (max-width: 1080px) {
+  .vd-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vd-panels > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 860px) {
+  .vd-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .vd-buckets {
+    grid-template-columns: 1fr;
+  }
+
+  /* Everything the 860px media query does to a *descendant* of `.vd`, mirrored
+     onto the box. `.vd`'s own border-radius stays there and only there: an
+     element cannot be styled by a container query against its own
+     `container-type`, and 20px to 16px is not worth a wrapper element.
+
+     `--vd-pad` is redefined here rather than on `.vd` for that same reason. The
+     header and the body are the only two rules that read it, so redefining it
+     on each of them reaches everything the `.vd` version would have. */
+  .vd-header,
+  .vd-body {
+    --vd-pad: 16px;
+  }
+
+  .vd-header {
+    padding: 16px var(--vd-pad);
+  }
+
+  .vd-header__title {
+    font-size: 18px;
+  }
+
+  .vd-bucket,
+  .vd-bucket__roster,
+  .vd-bucket__dots {
+    min-height: 0;
+  }
+
+  /* The table's own tier, which has no media-query twin: at this width the
+     three long headings wrap to two and three lines each and the rank column
+     is spending 52px restating the sort order. The headings and the names go
+     short, the rank goes, and the outer gutters come in with them.
+
+     The 760px collapse below stays on the viewport deliberately. Containerised,
+     it would turn the class table into one card per student in stage 4 at a
+     1050px window — the degraded exhibit the narrow-screen gate exists to
+     prevent, on a laptop — and it is that gate's paired number besides. */
+  .vd-wide-only {
+    display: none;
+  }
+
+  .vd-tight-only {
+    display: inline;
+  }
+
+  .vd-th--rank,
+  .vd-cell--rank {
+    display: none;
+  }
+
+  /* The student column is the first one now, so the left gutter is its. The
+     header cells need the extra class to reach past `.vd-table th`, which sets
+     its padding as a shorthand and outweighs a lone column class. */
+  .vd-table .vd-th--student,
+  .vd-cell--student {
+    padding-left: 14px;
+  }
+
+  .vd-table .vd-th--time,
+  .vd-cell--time {
+    padding-right: 14px;
+  }
+}

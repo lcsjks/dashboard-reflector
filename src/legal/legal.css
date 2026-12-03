@@ -1,0 +1,152 @@
+/*
+ * The Impressum & Privacy button and dialog. The tool's own chrome, drawn in
+ * its own vocabulary — #2c2938 titles, #3a3745 body, --tool-accent links —
+ * and nothing from the product's `--vd-*`.
+ */
+
+/* Offered only at the start (the welcome screen) and the end (stage 5's
+   reflection); between them it would sit on the run. Read off the DOM so the
+   button never needs the session.
+
+   Above `.intro-scene` (49) and `.intro-card` (50), so it can be reached on
+   the welcome screen. Well below the narrow-screen notice:
+   `narrow-screen.test.ts` fails if anything here reaches 9000. */
+.legal-trigger {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 55;
+  transform: translateX(-50%);
+  min-height: 24px;
+  min-width: 24px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 6px;
+  /* A faint ground so the label stays legible over whatever scrolls beneath. */
+  background: rgba(240, 239, 247, 0.85);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  /* 5.6:1 on the page ground, more on white. */
+  color: #5f5b6e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+body:has(.intro-scene--welcome, .reflection) .legal-trigger {
+  display: block;
+}
+
+.legal-trigger:hover {
+  color: #2c2938;
+}
+
+/* ── the dialog ──────────────────────────────────────────────────────────── */
+
+/* No padding on the dialog itself: header and body fill it edge to edge, so a
+   click whose target is the `<dialog>` can only have landed on the backdrop. */
+.legal {
+  width: min(46rem, 100vw - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid #e8e6f4;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #3a3745;
+  box-shadow: 0 16px 48px rgba(40, 35, 70, 0.24);
+  overflow: hidden;
+}
+
+.legal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.legal::backdrop {
+  background: rgba(28, 25, 40, 0.5);
+}
+
+.legal__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid #e8e6f4;
+}
+
+.legal__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2c2938;
+}
+
+.legal__close {
+  flex: none;
+  min-height: 24px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--tool-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legal__close:hover {
+  background: var(--tool-accent-deep);
+}
+
+.legal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 24px 24px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.legal__body h3 {
+  margin: 24px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c2938;
+}
+
+.legal__body h4 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2c2938;
+}
+
+.legal__body p,
+.legal__body ul {
+  margin: 0 0 10px;
+}
+
+.legal__body ul {
+  padding-left: 20px;
+}
+
+.legal__body a {
+  color: var(--tool-accent);
+}
+
+.legal__body a:hover {
+  color: var(--tool-accent-deep);
+}
+
+.legal__updated {
+  font-size: 13px;
+  color: #5f5b6e;
+}

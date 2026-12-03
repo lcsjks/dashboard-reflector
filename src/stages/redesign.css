@@ -1,0 +1,800 @@
+/*
+ * Stage 4's shell: the dashboard and the switches that change it, side by side.
+ *
+ * They have to be on screen together — a control whose effect you have to scroll
+ * to find is not a control you can experiment with. The dashboard is two to
+ * three screen-heights tall, so the panel sticks while the product scrolls past
+ * it.
+ *
+ * Below the width where both fit, the panel becomes a drawer over the product's
+ * right edge rather than a block stacked above it. Stacking is what this used to
+ * do and it fails the same requirement from the other side: the controls start
+ * on screen and are gone the moment the teacher reads into the table. A drawer
+ * is fixed to the viewport, so it is there at any scroll depth.
+ *
+ * Which layout is live is a class on `main.stage`, put there by a measurement of
+ * this wrapper — see `Stage4Redesign`. Every rule below reaches what it styles
+ * from that one element, so nothing is threaded through a prop.
+ */
+
+/*
+ * The second track is `auto` and the panel carries its own width, which is what
+ * lets the column shut. Animating `grid-template-columns` would be the direct
+ * route and is the one not taken: this build is opened as a file from disk on
+ * whatever is installed, and a browser that cannot interpolate grid tracks snaps
+ * the whole layout in one frame. A width is animatable everywhere, and the track
+ * follows it.
+ *
+ * The gap closes with the column, one beat behind — see the sequence below.
+ */
+.redesign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 22px;
+  align-items: start;
+  /* The dashboard's own 1180px, plus the gap and the panel — exactly, so the
+     lede above it and the dashboard below share a left edge. */
+  max-width: 1462px;
+  margin: 0 auto;
+  /* The card is 130px tall and sits 16px off the bottom edge. 118 here and 48 on
+     `.stage` puts the end of the product 20px clear of it, so scrolling to the
+     foot of the dashboard never leaves anything underneath the card. */
+  padding-bottom: 118px;
+  transition:
+    max-width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s,
+    column-gap 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s;
+}
+
+/* One row: the stage's lede is an intro card over the dashboard now, so nothing
+   sits above the product, and the panel starts level with the thing it controls.
+   A switch floating higher than what it switches reads as page chrome rather
+   than as the teacher's. */
+.redesign__main {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/*
+ * The product comes back, and then the switches come out from under it.
+ *
+ * Stage 4's intro card cleared the screen: stage 3 closed by shrinking the
+ * dashboard into one framed argument, and the hand-over is only a hand-over if
+ * that argument is taken away first. So the dashboard is returned to the
+ * teacher before the controls appear beside it, in that order and visibly — the
+ * panel is the answer to a product that is already there, and a panel that
+ * arrived with it would just be more chrome.
+ *
+ * It is now the exit played backwards: the dashboard rises *centred*, on the
+ * axis it will one day leave from, and then slides left onto its own column
+ * while the panel slides right out from under it. The dashboard's half is not
+ * here — the distance is the width of the column the panel is about to occupy,
+ * which has to be measured. See the layout effect in `Stage4Redesign`.
+ *
+ * The panel's half is here for the same reason its exit is: a fixed distance on
+ * a fixed curve, needing nothing measured. The two `both` fills are what hold it
+ * at `translateX(-300px)` and invisible until the rise has landed. Invisible
+ * because it is not yet *hidden*: it is behind a dashboard that is itself still
+ * fading in, and would show through it. By 340ms the dashboard is opaque and the
+ * panel is wholly behind it, so the cut is made where nobody can see it — the
+ * same trick the exit uses, in the same place, the other way round.
+ *
+ * A transform on `.redesign-panel` itself is fine; it is a transform on an
+ * *ancestor* that would break sticky positioning.
+ *
+ * The 300px mirrors `redesign-panel-away` below, and the 340ms mirrors `RISE_MS`
+ * in `collapse.ts`, which times the dashboard's half of the same gesture.
+ * **Change them together.**
+ */
+.redesign-panel {
+  animation:
+    redesign-panel-in 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 340ms both,
+    redesign-panel-lit 1ms linear 340ms both;
+}
+
+@keyframes redesign-panel-in {
+  from {
+    transform: translateX(-300px);
+  }
+}
+
+@keyframes redesign-panel-lit {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redesign-panel {
+    animation: none;
+  }
+}
+
+/*
+ * The exit: the panel goes back under the product it was operating.
+ *
+ * Under, and not off the edge — the dashboard is what the teacher has been
+ * changing, so the switches leave the way they came rather than being swept
+ * away. That reading is entirely a matter of paint order: the panel is the
+ * later sibling and would otherwise slide *over* the product, so the dashboard
+ * is lifted a layer above it. `.vd` is opaque, which is what makes "under"
+ * something the eye can see rather than a claim about z-index.
+ *
+ * `.redesign__main` is measured by `Stage4Redesign` while all of this runs, so
+ * nothing here may change its box: relative positioning with no offsets leaves
+ * the rect exactly where the grid put it.
+ *
+ * The dashboard's own move is not here. It needs the live layout — how far
+ * right to travel, and where the sink point falls on the screen — so it is
+ * measured and played in the component. See `collapse.ts`.
+ */
+.redesign__main {
+  position: relative;
+  z-index: 1;
+}
+
+.redesign-panel {
+  z-index: 0;
+}
+
+.stage--collapsing {
+  /* Nothing is clickable once it has started; the switches are on their way
+     out and Continue has already been answered. */
+  pointer-events: none;
+}
+
+/*
+ * The slide, and then the panel is simply not there.
+ *
+ * 300px is past its own width: by about two thirds of the way through it has
+ * gone under the dashboard's right edge — which is travelling the other way —
+ * and it never comes back out. So the cut at the end of the fold happens where
+ * nothing can see it. It is not a fade the teacher is meant to notice; it is
+ * there so that the beat of empty ground is empty, rather than the panel left
+ * standing on it once the dashboard has faded out from over the top of it.
+ *
+ * The 150ms is `FOLD_MS` in `collapse.ts`, which times the dashboard's half of
+ * the same gesture. **Change the two together** — a slide still running when
+ * the shrink starts would be a panel travelling out of a dashboard that is no
+ * longer there to have covered it.
+ */
+.stage--collapsing .redesign-panel {
+  animation: redesign-panel-away 150ms cubic-bezier(0.5, 0, 0.85, 0.2) both;
+  opacity: 0;
+  transition: opacity 1ms linear 150ms;
+}
+
+@keyframes redesign-panel-away {
+  to {
+    transform: translateX(-300px);
+  }
+}
+
+/* The card's own exit is not here; it has open and closed states of its own to
+   outrank, so it sits at the end of the corner-card section below. */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The stage advances immediately instead — see `finish` in the component. */
+  .stage--collapsing .redesign-panel {
+    animation: none;
+  }
+}
+
+/*
+ * A column with a fixed head, a scrolling middle and a pinned foot.
+ *
+ * The scroll used to be on the panel, which put Close settings and Finish at the
+ * bottom of a list rather than at the bottom of the panel — seven features deep,
+ * the way out was off the bottom edge. Now the list is the only thing that
+ * scrolls and the foot is always the last thing in the column.
+ *
+ * `overflow: hidden` does two jobs: it clips the contents to the radius as it
+ * always did, and it is what lets the width animate without the switch rows
+ * spilling out of a column narrower than they are.
+ */
+.redesign-panel {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8e6f4;
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(36, 36, 64, 0.07);
+  font-size: 13.5px;
+  color: #242424;
+  transition:
+    width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s,
+    visibility 0s 0s;
+}
+
+/*
+ * 258px is the panel's 260 less its two 1px borders, declared rather than left to
+ * fill: the contents must not re-wrap while the column is travelling, and a row
+ * that reflows halfway through the zip reads as the panel breaking rather than
+ * closing. In the drawer layout the panel's width is a `min()` of the viewport,
+ * so there it goes back to filling — see the drawer section.
+ */
+.redesign-panel__head,
+.redesign-panel__list,
+.redesign-panel__foot {
+  width: 258px;
+}
+
+.redesign-panel__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-bottom: 1px solid #efeef7;
+}
+
+.redesign-panel__title {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+/* The way back to the product as the vendor shipped it. Everything else in this
+   stage takes something away; the teacher should be able to put it all back. */
+.redesign-panel__reset {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4548a8;
+  cursor: pointer;
+}
+
+/* The only thing that scrolls: with all seven representations showing, the list
+   is taller than the space the panel sticks in. `min-height: 0` is what lets a
+   flex item shrink below its content and actually scroll. */
+.redesign-panel__list {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 18px 6px;
+  overflow-y: auto;
+  /* The list scrolls; the page behind it does not scroll with it once the list
+     has hit its end. */
+  overscroll-behavior: contain;
+}
+
+/*
+ * The two things the teacher can do with the panel as a whole, at the foot of it.
+ *
+ * Close settings above Finish, and not beside: the panel is 258px wide, so a row
+ * would give each button half of that and Finish is the more consequential of the
+ * two. Stacked, Finish is the last thing in the column, which is the whole point
+ * of the foot existing.
+ */
+.redesign-panel__foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid #e8e6f4;
+  background: #fbfbfe;
+}
+
+.redesign-panel__close {
+  min-height: 46px;
+  padding: 12px 18px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #3d3f9e;
+  background: #ffffff;
+  border: 1.5px solid #cfcde0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.redesign-panel__close:hover {
+  background: #f4f4fa;
+}
+
+/* The same fill as the corner card's Finish and stage 1's Continue: one button
+   advances the run and it looks the same everywhere it appears. */
+.redesign-panel__finish {
+  min-height: 46px;
+  padding: 13px 18px;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--tool-accent);
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.redesign-panel__finish:hover {
+  background: var(--tool-accent-deep);
+}
+
+.redesign-feature {
+  padding: 13px 0;
+  border-bottom: 1px solid #efeef7;
+}
+
+.redesign-feature:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.redesign-feature__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.redesign-feature__name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* A measure that is not collected is still named — the teacher has to be able to
+   find it again to switch it back on. It just stops asking for attention. */
+.redesign-feature__name--off {
+  opacity: 0.72;
+}
+
+/* The real checkbox stays in the markup, focusable and announced, and the parts
+   the teacher sees are drawn beside it. Pseudo-elements on an <input> are the
+   shorter route and work in current browsers, but this build is opened as a file
+   from disk on whatever is installed, and a switch that renders as nothing is not
+   a risk worth the saved element. */
+.redesign-switch {
+  flex: none;
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+/* Nested under the measure, and gone with it. Whether a number exists and how it
+   is drawn are different questions, and the second stops being askable the moment
+   the first is answered no. */
+.redesign-check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #4a4a4a;
+  cursor: pointer;
+}
+
+/* Both inputs are hidden with the other drawn inputs, in stage.css. */
+
+/* Hidden inputs cannot carry their own ring, so the drawn part takes it. Same
+   treatment as the global :focus-visible rule in styles/global.css. */
+.redesign-switch__input:focus-visible + .redesign-switch__track,
+.redesign-check__input:focus-visible + .redesign-check__box {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.redesign-switch__track {
+  display: flex;
+  align-items: center;
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  background: #d6d4e4;
+  transition: background 0.15s;
+}
+
+.redesign-switch__knob {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: margin-left 0.15s;
+}
+
+.redesign-switch__input:checked + .redesign-switch__track {
+  background: #5b5fc7;
+}
+
+.redesign-switch__input:checked + .redesign-switch__track .redesign-switch__knob {
+  margin-left: 19px;
+}
+
+.redesign-check__box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #d6d4e4;
+  border-radius: 5px;
+  background: transparent;
+}
+
+.redesign-check__input:checked + .redesign-check__box {
+  border-color: #5b5fc7;
+  background: #5b5fc7;
+}
+
+/* Two borders on a rotated box, not a ✓ character: Archivo has no glyph for
+   it, so the text route renders the codepoint in a tofu box. */
+.redesign-check__input:checked + .redesign-check__box::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ══ putting the panel away ════════════════════════════════════════════════
+   The column can be shut, and when it is, a card comes up in the lower right
+   holding the way back in over Finish. Both layouts do this; only the middle
+   phase differs, because a column closes by narrowing and a drawer by leaving.
+
+   It reads as one move rather than three things happening at once, and the whole
+   of that is three delays. No timers and no extra state: every phase is a fixed
+   duration on a fixed curve, which is the same reason the panel's arrival and
+   exit above are keyframes here rather than animations in the component.
+
+     closing   contents dim (0ms) → column zips (140ms) → card arrives (440ms)
+     opening   card drops (0ms)   → column opens (0ms)  → contents fade up (300ms)
+
+   Each phase therefore carries its delay in *one* of the two states and zero in
+   the other, which is what makes the order reverse with the direction. 440ms is
+   140 + 300: the card waits for the column it is replacing.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.redesign-panel__head,
+.redesign-panel__list,
+.redesign-panel__foot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease 300ms,
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms;
+}
+
+/* `visibility` and not just a zero width: a 260px column at `width: 0` still
+   renders its two 1px borders as a sliver, and its seven switches are still in
+   the tab order. Same idiom the drawer has always used, on the same delay
+   reasoning — it lands once the zip has finished. */
+.stage--panel-closed .redesign-panel {
+  width: 0;
+  /* `width: 0` on a border-box element still leaves its two 1px borders, and a
+     track 2px wide is 2px the dashboard does not get back. They go on the same
+     curve as the width, so the column arrives at nothing rather than at a
+     hairline. */
+  border-inline-width: 0;
+  visibility: hidden;
+  transition:
+    width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms,
+    border-inline-width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms,
+    visibility 0s 440ms;
+}
+
+/*
+ * The wrapper gives back exactly what the panel was using, and its own
+ * `margin: 0 auto` does the rest: 1462 is the dashboard plus the gap plus the
+ * panel, 1180 is the dashboard alone, so the product never resizes — it only
+ * stops being held off-centre by a column that is no longer there.
+ *
+ * Not `margin-inline: auto` on `.redesign__main`, which is the obvious version
+ * and is wrong: auto margins remove a grid item's default stretch, so the
+ * dashboard shrink-wraps to its own intrinsic width and collapses to nothing.
+ *
+ * Below 1462px of wrapper there is no slack to give back and the cap stops
+ * binding, so the dashboard widens into the space instead. That is the right
+ * answer: re-centring is only meaningful where there is room to be off-centre.
+ */
+.stage--panel-closed .redesign {
+  max-width: 1180px;
+  column-gap: 0;
+  transition:
+    max-width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms,
+    column-gap 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms;
+}
+
+.stage--panel-closed .redesign-panel__head,
+.stage--panel-closed .redesign-panel__list,
+.stage--panel-closed .redesign-panel__foot {
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 140ms ease 0s,
+    transform 140ms ease 0s;
+}
+
+/* ══ the drawer ═══════════════════════════════════════════════════════════
+   Below `DRAWER_MIN` of wrapper the panel leaves the grid and becomes a sheet
+   fixed to the right edge of the viewport. The dashboard takes the whole row and
+   is not narrowed by it — the drawer is over the product, not beside it, which
+   is what lets the teacher flip a switch and watch the table under their hand
+   change while it is open.
+
+   There is no scrim. Stage 4's whole exhibit is that a control changes the
+   product while you watch, and a wash over the product is the one thing at odds
+   with that. It also opens itself on arrival, which a scrim would turn into an
+   interruption. Closing is available two ways instead: Close settings at the foot
+   of the panel, and Escape.
+
+   The panel's *open* state is the base here and `stage--panel-closed` is the
+   departure, which is the opposite way round from the column above — one class
+   serving two layouts with opposite resting positions is what that costs, and it
+   is cheaper than two.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.stage--drawer .redesign {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage--drawer .redesign-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: min(340px, 88vw);
+  max-height: none;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: -18px 0 48px rgba(28, 24, 52, 0.22);
+
+  /* A sheet is as wide as the viewport lets it be, so its contents fill it
+     rather than holding the column's 258. Nothing narrows here, so there is no
+     re-wrap to guard against. */
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s;
+
+  /* Trap: `redesign-panel-in` animates *to the element's declared transform*,
+     which for the closed drawer is off-canvas — so the panel would slide in from
+     the left across the whole screen and snap right when the animation ended. It
+     is the wide layout's gesture and there is nothing in this one for it to come
+     out from under. The exit's `redesign-panel-away` is the same trap backwards;
+     this covers both, since neither may run here. */
+  animation: none;
+}
+
+.stage--drawer .redesign-panel__head,
+.stage--drawer .redesign-panel__list,
+.stage--drawer .redesign-panel__foot {
+  width: auto;
+  /* The column's staged dim belongs to a column that narrows. This one leaves
+     whole, and its contents are legible the entire way out. */
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Off-canvas, and *hidden* while it is there. A closed drawer that is merely
+   translated out of sight is still in the tab order, so the teacher can tab into
+   seven switches they cannot see. The delay is what lets the slide out finish
+   before the panel stops being there to see. */
+.stage--drawer.stage--panel-closed .redesign-panel {
+  /* The sheet leaves by moving, not by narrowing: the width is what it is at
+     every moment of the slide. */
+  width: min(340px, 88vw);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 0.28s;
+}
+
+/*
+ * The exit. The drawer rides its own transition out to the right while the
+ * dashboard folds and shrinks to centre, so the two never overlap and the wide
+ * layout's trick of cutting the panel where the dashboard covers it is neither
+ * available nor needed. A drawer that was already closed has nothing to show,
+ * which is the right answer.
+ *
+ * The 150ms is `FOLD_MS`, as it is for the wide panel above: the 280ms opening
+ * curve would still be sliding when the shrink began.
+ */
+.stage--collapsing.stage--drawer .redesign-panel {
+  transform: translateX(105%);
+  /* The wide panel's exit fades it out under the dashboard covering it. Nothing
+     covers this one, so it leaves by moving and stays visible while it does. */
+  opacity: 1;
+  transition:
+    transform 150ms cubic-bezier(0.5, 0, 0.85, 0.2),
+    visibility 0s 150ms;
+}
+
+/* Touch targets, since this layout is the one a hand reaches for. */
+.stage--drawer .redesign-feature {
+  padding: 15px 0;
+}
+
+.stage--drawer .redesign-check {
+  min-height: 30px;
+}
+
+.stage--drawer .redesign-switch__track {
+  width: 46px;
+  height: 26px;
+}
+
+.stage--drawer .redesign-switch__knob {
+  width: 21px;
+  height: 21px;
+}
+
+.stage--drawer .redesign-switch__input:checked + .redesign-switch__track .redesign-switch__knob {
+  margin-left: 23px;
+}
+
+.stage--drawer .redesign-check__box {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── the corner card ────────────────────────────────────────────────────────
+   `.stage__continue-bar` is one of the five sanctioned placements and stage 4 is
+   the only stage that renders it, so it is reshaped here rather than in
+   `stage.css`: an opaque card in the lower right instead of a translucent strip
+   across the whole foot of the screen.
+
+   The strip was two things at once and neither worked. Roster rows slid under it,
+   because a translucent bar reads as a window onto the table rather than as an
+   edge. And in the drawer layout it sat *underneath* the sheet — a fixed element
+   at `z-index: 50` beneath one at 60 — so opening the switches covered the way
+   out, which the old `padding-right` patch could only squeeze around.
+
+   A card cannot be under anything, because it is only on screen while the panel
+   is shut. The way back in sits above Finish: the panel is what the teacher came
+   here to use and Finish is what ends the stage, so the more consequential of the
+   two is the lower and the larger. Neither carries a count of what is switched
+   off — nothing in this run reports the teacher's choices back to them.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+.stage__continue-bar {
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 232px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e0dded;
+  border-radius: 16px;
+  box-shadow: 0 12px 34px rgba(40, 35, 70, 0.22);
+
+  /* Away while the panel is open, and *hidden* while it is away, for the reason
+     the closed panel is: two buttons the teacher cannot see are still two stops
+     in the tab order. It grows out of the corner it is pinned to. */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.96);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 180ms linear 0s,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s,
+    visibility 0s 220ms;
+}
+
+/* 440ms is the column's dim plus its zip: the card arrives into the space the
+   panel has finished leaving, rather than over it. */
+.stage--panel-closed .stage__continue-bar {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 180ms linear 440ms,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 440ms,
+    visibility 0s 440ms;
+}
+
+/* The drawer does not narrow, it leaves, and it takes 280ms to do it. Waiting
+   the column's 440 would leave the corner empty for a beat after the sheet had
+   already gone. */
+.stage--drawer.stage--panel-closed .stage__continue-bar {
+  transition-delay: 280ms;
+}
+
+.stage__panel-toggle {
+  min-height: 46px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3d3f9e;
+  background: #ffffff;
+  border: 1.5px solid #cfcde0;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.stage__panel-toggle:hover {
+  background: #f4f4fa;
+}
+
+/* Finish fills the card rather than sitting to the right of a bar, so the auto
+   margin and the width cap `stage.css` gives it both stop applying. */
+.stage__continue-bar .stage__continue {
+  width: 100%;
+  min-height: 46px;
+  max-width: none;
+  margin: 0;
+  padding: 12px 20px;
+  font-size: 15px;
+  border-radius: 9px;
+}
+
+/*
+ * The card is the tool's chrome rather than part of the product, so it does not
+ * travel with it on the way out — it is simply no longer there to be pressed.
+ *
+ * Two classes would not be enough. The card's closed state weighs two and the
+ * drawer's delay override weighs three, and both are declared above this, so the
+ * compound is what makes the exit win the `transition` rather than inheriting a
+ * 280ms wait before it starts to go.
+ */
+.stage--collapsing .stage__continue-bar,
+.stage--collapsing.stage--panel-closed .stage__continue-bar {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1) 0s,
+    visibility 0s 200ms;
+}
+
+/*
+ * Every move on this screen that is a transition rather than an animation, so
+ * none of the `animation: none` rules above reaches it: the drawer's slide, the
+ * column's zip, the dim of its contents, and the card in the corner.
+ *
+ * Last in the file, and that is the whole of why it works: a media query adds no
+ * specificity, so this has to come *after* the rules it overrules rather than
+ * merely weigh more than them — which is also why the closed state's selectors
+ * are listed alongside the open ones rather than being left to the cascade.
+ *
+ * Everything still opens and closes and still leaves on Continue. It simply
+ * arrives where it is going. A `visibility` transition zeroed this way lands on
+ * the same frame as the state that asked for it, so nothing is left in the tab
+ * order that cannot be seen.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .redesign,
+  .redesign-panel,
+  .redesign-panel__head,
+  .redesign-panel__list,
+  .redesign-panel__foot,
+  .stage__continue-bar,
+  .stage--panel-closed .redesign,
+  .stage--panel-closed .redesign-panel,
+  .stage--panel-closed .redesign-panel__head,
+  .stage--panel-closed .redesign-panel__list,
+  .stage--panel-closed .redesign-panel__foot,
+  .stage--panel-closed .stage__continue-bar,
+  .stage--drawer .redesign-panel,
+  .stage--drawer.stage--panel-closed .redesign-panel,
+  .stage--drawer.stage--panel-closed .stage__continue-bar,
+  .stage--collapsing.stage--drawer .redesign-panel {
+    transition: none;
+  }
+}

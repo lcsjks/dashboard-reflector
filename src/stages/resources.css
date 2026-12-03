@@ -1,0 +1,193 @@
+/* Stage 5: the appendix, opened from the button in the close's footer.
+
+   Same palette rule as `reflection.css`, and for the same reason: this is the
+   one screen with no product behind it, so it is drawn in the tool's own chrome
+   (--tool-accent, #8a8698 kickers, 8px-to-10px radii) rather than the vendor
+   dashboard's. The accent is a --tool-* property on :root, deliberately its own
+   thing rather than the product's --vd-*, which is scoped to `.vd`.
+
+   And it is no longer a card. The close above it is the card; back matter set
+   on the page ground reads as what it is — an appendix after the argument, not
+   a second argument of equal weight.
+
+   Hand-written the way `redesign.css` and `recommendation.css` were — the
+   design it came from is inline styles with no framework classes, so there is
+   nothing to vendor. */
+
+.resources {
+  /* The close's width, so the two share a measure even without a shared edge. */
+  width: 900px;
+  max-width: 100%;
+  margin: 30px auto 0;
+  /* The panel scrolls itself into view as it opens (see `ResourcesPanel`).
+     Leave the close's footer showing above it, so the button that opened this
+     is still on screen to close it again. */
+  scroll-margin-top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.resources__header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* .resources__kicker and .resources__group-label are styled in stage.css,
+   with the other kickers. */
+
+.resources__title {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #2c2938;
+}
+
+.resources__subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b6779;
+}
+
+.resources__group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Explore — two tiles, side by side. */
+
+.resources__tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Outlined and unfilled: on a page with no card behind it a filled tile would
+   be the heaviest thing on the screen, and these are the two optional links. */
+.resources__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  background: transparent;
+  border: 2px solid #e0dfe8;
+  border-radius: 10px;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.resources__tile:hover {
+  border-color: #b8b5c8;
+  box-shadow: 0 2px 10px rgba(93, 85, 152, 0.13);
+}
+
+.resources__tile-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #2c2938;
+  text-wrap: pretty;
+}
+
+.resources__tile-source {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6779;
+}
+
+.resources__tile-host {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tool-accent-deep);
+}
+
+/* Read — the six references. Set as the reflection questions are, on the same
+   40px column and the same hairline, because they are the same kind of list. */
+
+.resources__read {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resources__paper {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  padding: 15px 0;
+  border-top: 1px solid #dcd9ec;
+}
+
+/* A plain numeral, not the questions' chip. The chips mark the five things the
+   teacher is being asked to answer; a citation number is only a citation. */
+.resources__paper-index {
+  padding-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #a8a4bd;
+}
+
+.resources__paper-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.resources__paper-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #2c2938;
+  text-decoration: none;
+  text-wrap: pretty;
+}
+
+.resources__paper-title:hover {
+  color: var(--tool-accent);
+  text-decoration: underline;
+}
+
+.resources__paper-citation {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6779;
+}
+
+/* Every link here is a keyboard target and the study, being inline styles, has
+   no focus treatment at all. Keep the browser's own ring and give it room. */
+.resources__tile:focus-visible,
+.resources__paper-title:focus-visible {
+  outline: 2px solid var(--tool-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  /* .stage drops its horizontal padding here and this is no longer a card with
+     padding of its own, so the back matter would set flush against the viewport
+     edge. It carries its own gutters instead. */
+  .resources {
+    gap: 22px;
+    margin-top: 24px;
+    padding: 0 20px;
+  }
+
+  /* Two tiles will not hold their titles at this width. */
+  .resources__tiles {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,40 @@
+@import "./fonts.css";
+
+/* The tool's own chrome. The product it frames keeps its palette in
+   `dashboard/dashboard.css` under --vd-*, scoped to `.vd`, and the two
+   deliberately share nothing: this accent and the deeper hover beneath it are
+   what every stage's buttons, kickers and links are drawn in. Nine stylesheets
+   in `stages/` were spelling the two hexes out. */
+:root {
+  --tool-accent: #5d5598;
+  --tool-accent-deep: #4a4478;
+  /* The one colour both palettes do use. A focus ring is the browser's
+     affordance rather than either design's, so the product and the tool agree
+     on it. */
+  --focus-ring: #5b5fc7;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f0eff7;
+  color: #201e1d;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
