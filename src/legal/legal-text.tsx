@@ -42,8 +42,7 @@ export function LegalText() {
         Email: <a href="mailto:lucas.joecks@hsu-hh.de">lucas.joecks@hsu-hh.de</a>
       </p>
       <p>
-        Dashboard Reflector is a free, non-commercial educational project without
-        advertising.
+        Dashboard Reflector is a free, non-commercial educational project.
       </p>
 
       <h4>Copyright and licence</h4>

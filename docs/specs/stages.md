@@ -45,9 +45,9 @@ dashboard cannot tell you *is* the answer; do not "restore" an outcome to the UI
 ### The three pairs
 
 1. **scoreBoundary** — Duarte (77, green) vs Lindqvist (72, amber). Reveal: the five-point
-   gap and the two different labels, and then what the dashboard does not say — where the
-   line between the colours was drawn, or what the number is made of. The reveal shares
-   the pair's scene: only Duarte and Lindqvist are ringed. **No third student is named or
+   gap and the two different labels, and then what the dashboard does not say — what the
+   values and the boundaries between them are based on. The reveal shares the pair's
+   scene: only Duarte and Lindqvist are ringed. **No third student is named or
    ringed anywhere in this pair** — see signal 3 in `docs/specs/scenario-data.md` for who
    sits between them and why. **Neither step lights the score column**; the two rows are
    the whole highlight, and tinting all sixteen score cells under a question about two of
@@ -98,7 +98,7 @@ teacher is asked to sign off would be a hypothetical without one behind it.
    would appear on it, and what the platform would have to record for a student helping the
    person next to them to show up at all — and whether you'd want that recorded.
 4. **What gets recorded** — why "record more" is not the fix, and the two decisions that
-   made this dashboard what it is: what to collect, and what to say about it.
+   made this dashboard what it is: what to collect and how to present it.
 
 Steps 3 and 4 are `contained` — see `docs/specs/run-script.md`. They are about the product as a whole;
 an anchor would make a claim about one part of it.

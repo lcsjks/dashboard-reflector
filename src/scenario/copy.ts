@@ -24,19 +24,19 @@ export const copy = {
   /**
    * The narrow-screen stop. Not part of the run — it is the notice that the run
    * is unavailable — but it is teacher-facing prose, so it lives here with the
-   * rest of it. The remedies are ordered by how likely they are to work: the
-   * desktop-site toggle sets the viewport to roughly 980px and clears the gate
-   * outright, where zooming out depends on the browser.
+   * rest of it. Neither remedy is certain: turning the device sideways clears the
+   * gate only if its long side is at least 760px, and zooming out depends on the
+   * browser.
    */
   narrowScreen: {
     kicker: "Sorry",
     title: "This screen is too narrow",
     body:
-      "The Dashboard Reflector needs a wider screen than this one, and does not " +
-      "work on a phone yet. What you can do:",
+      "The Dashboard Reflector needs a wider screen than this one, and does not yet " +
+      "properly work on phones and smaller tablets. If you want to use it nevertheless:",
     fixes: [
-      "In your browser’s menu, turn on “Desktop site,” then reload the page.",
-      "Or try to zoom out until the dashboard fits on your screen",
+      "Use your phone or tablet horizontally",
+      "Try to zoom out until the dashboard fits on your screen",
     ],
   },
 
@@ -71,17 +71,17 @@ export const copy = {
     kicker: "Your Dashboard",
     invitation:
       "Take a look at the dashboard. The student data are fictional, but imagine " +
-      "you are a teacher and you briefly read it before your next lesson with little time.",
+      "you are a teacher and you briefly read it before your next lesson.",
     continueLabel: "Continue",
   },
 
   stage2: {
     kicker: "The next step",
     invitation:
-      "You just had a first look at the whole class. Now let us continue and take two " +
-      "students at a time - say who you think is doing better, based only on what the " +
-      "dashboard shows you. Do not worry about “getting it right”. Once you are done, the " +
-      "Reflector will help you look back at what may have shaped your choices.",
+      "Let’s continue and take two students at a time - say who you think is doing " +
+      "better, based on what the dashboard shows you. You don’t have to worry about " +
+      "“getting it right”. Once you are done, the Reflector will help you look back at " +
+      "what may have shaped your choices.",
     pickPrefix: "You picked:",
     continueLabel: "Continue",
 
@@ -91,18 +91,18 @@ export const copy = {
         reveal: {
           title: "Five points apart",
           body: [
-            "Inês has an overall score of 77, while Hana has scored 72 points. Although " +
-              "the numbers are close, the labels may lead you to think that one of them " +
-              "is “doing well” while the other needs to be “kept an eye on”.",
-            "However, the dashboard doesn’t explain where the line between the colours " +
-              "was drawn, or what the numbers are made up of.",
+            "Inês has an overall score of 77, while Hana has scored 72 points. The " +
+              "labels may lead you to think that one of them is “doing well” while the " +
+              "other needs to be “kept an eye on”.",
+            "However, the dashboard doesn’t explain what these values and boundaries " +
+              "are based on.",
           ],
         },
         composite: {
           title: "What’s the score even made of?",
           body: [
             "The overall score combines several measures into one number. Any of these " +
-              "could count towards it, and some may count more than others:",
+              "could count towards it:",
           ],
           items: [
             "tasks completed",
@@ -117,7 +117,7 @@ export const copy = {
           outro: [
             "The dashboard does not show which measures are included or how much each " +
               "one counts. Those choices, however, shape who looks like a “good " +
-              "student” on the dashboard as much as the cut-off.",
+              "student” on the dashboard.",
           ],
         },
         threshold: {
@@ -125,12 +125,12 @@ export const copy = {
           subtitle:
             "Pedagogically, the line between “doing well” and “keep an eye on” is " +
               "never clear-cut. For the dashboard, someone had to decide where “doing " +
-              "well” starts, and the boundary was drawn at 75, for reasons the dashboard " +
-              "does not state. Move the slider and watch the class re-sort.",
+              "well” starts.",
           greenLabel: "Green at or above",
           caption: [
-            "No student has performed differently, but the class changes shape as you " +
-              "drag. In many dashboards, however, users cannot change this cut-point.",
+            "You can move the slider and watch the class re-sort - without any of the " +
+              "students performing differently. In many dashboards, however, users cannot " +
+              "change these cut-points.",
           ],
         },
       },
@@ -141,8 +141,8 @@ export const copy = {
           title: "Looking more closely",
           body: [
             "Diego almost never asks for a hint, while Tomas asks for one nine times as " +
-              "often. Tomas may be struggling, looking for reassurance, or using hints " +
-              "to compare different ways of solving a problem.",
+              "often. Tomas may be struggling, but he may also look for reassurance or " +
+              "use hints to compare different ways of solving a problem.",
             "In the overall score section, both students are marked as “keep an eye " +
               "on”. Before deciding how to respond, you would need to know more about " +
               "each student.",
@@ -151,14 +151,12 @@ export const copy = {
         marchetti: {
           title: "What is hint use measuring?",
           body: [
-            "The dashboard categories and colouring can be misleading. Look at Sofia " +
-              "Marchetti. She has the third-highest score in the class but used the " +
-              "second-most hints. These figures point in different directions, and " +
-              "neither directly explains why she used hints.",
-            "Asking for a lot of hints might mean a student is stuck, or working " +
-              "carefully, or using the tool exactly as designed. The dashboard places " +
-              "all frequent hint users in the same group, making them look like a cause " +
-              "for concern even when the data do not support that conclusion.",
+            "The dashboard categories and colouring can be misleading. For instance, " +
+              "Sofia Marchetti has the third-highest score in the class but used the " +
+              "second-most hints. The figures here point in different directions without " +
+              "directly explaining why she has used hints. The dashboard places all " +
+              "frequent hint users in the same group, making them look like a “cause for " +
+              "concern”.",
           ],
         },
       },
@@ -186,9 +184,8 @@ export const copy = {
           body: [
             "These bars are red because of the time of day. Yet a student may work " +
               "late because of a shared computer, caring for a younger sibling, or " +
-              "just personal preference. This chart tells you nothing about how the " +
-              "work went.",
-            "Again, while this chart may look purely descriptive to you, it reflects a " +
+              "just personal preference.",
+            "Again, while this chart may look rather descriptive, it reflects a " +
               "cut-point someone chose.",
           ],
         },
@@ -290,11 +287,9 @@ export const copy = {
       body: [
         "Now look more closely at the measure behind the recommendation.",
         "These bars show how much of the platform’s assigned material a student has " +
-          "worked through. A full bar means that all of it is marked complete. It does " +
-          "not show how much of the curriculum the student has mastered, what they " +
-          "still need to learn, or whether they can apply their knowledge elsewhere. " +
-          "When the dashboard treats completion as progress, other kinds of learning " +
-          "are easy to overlook.",
+          "worked through. The platform material may not be fully aligned with " +
+          "curricula or your lesson plans. It may not fully show what the students " +
+          "still need to learn or whether they can apply their knowledge elsewhere.",
       ],
     },
 
@@ -302,7 +297,8 @@ export const copy = {
       title: "The rest of the week",
       body: [
         "This dashboard is likely to be the version of the week that will be looked at " +
-          "and talked about by teachers or anyone else checking how the class is doing.",
+          "and used as a reference point by teachers or anyone else checking how the " +
+          "class is doing.",
         "Ask yourself two questions:",
       ],
       items: [
@@ -319,11 +315,12 @@ export const copy = {
       body: [
         "Systems like this dashboard record what can be counted automatically. What is " +
           "not captured or entered does not appear on this dashboard.",
-        "The “obvious fix” would be to record more. But that has a cost: students would " +
-          "have to be observed and measured even more, and someone would have to decide " +
-          "what counts as “explaining something well”.",
+        "An “obvious fix” may be to record more. But students would have to be observed " +
+          "and measured even more. Further data also means further questions around how " +
+          "classroom practices are evaluated, such as what counts as “explaining " +
+          "something well”.",
         "Which leaves the two decisions that made this dashboard what it is: what to " +
-          "collect, and what to say about it.",
+          "collect and how to present it.",
       ],
     },
   },
@@ -335,7 +332,7 @@ export const copy = {
     invitation: [
       "For each measure, decide whether the platform should collect it. If it does, " +
         "decide whether the dashboard should also interpret it for users.",
-      "Choose what feels right to you. There’s no correct version. Reset puts the " +
+      "Choose what feels right to you. There is no “correct” version. Reset puts the " +
         "vendor’s dashboard back whenever you want it.",
     ],
     continueLabel: "Continue",

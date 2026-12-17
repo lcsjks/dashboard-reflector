@@ -108,9 +108,9 @@ and there is no way past it.
 760 is not a taste judgment: it is the width at which `dashboard.css` stops rendering the
 class table as a table and starts rendering one card per student, and at which
 `stage.css`, `step-card.css`, `intro-card.css`, `reflection.css`, `resources.css` and
-`recommendation.css` all restack. It is also what makes the copy's advice true —
-**"Desktop site"** gives a viewport around 980px, which clears a 760px gate and would not
-clear one at 860 or 1080. **Move the table breakpoint and this one moves with it**;
+`recommendation.css` all restack. It also leaves the copy's first remedy room to work:
+many phones held **horizontally** are wider than 760px, and far fewer would clear a gate at
+860 or 1080. **Move the table breakpoint and this one moves with it**;
 `narrow-screen.test.ts` reads both stylesheets from disk and fails if they part company.
 
 **The gate is CSS and nothing else.** No `matchMedia`, no state, no conditional render:

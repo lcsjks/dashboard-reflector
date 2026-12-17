@@ -8,9 +8,9 @@
  * run still renders there, which is the problem — a phone shows a degraded
  * exhibit with nothing to say it is one. So below that width the tool stops.
  *
- * 760 is also what makes the copy's advice true. "Desktop site" gives a
- * viewport around 980px, which clears this gate; a gate at 860 or 1080 would
- * tell the teacher to do something that does not work.
+ * 760 also leaves the copy's first remedy room to work. Many phones held
+ * horizontally are wider than this gate; far fewer would clear one at 860 or
+ * 1080.
  *
  * This is CSS and not `matchMedia`, deliberately. `StepCard`'s `measure`,
  * `stages/reveal.ts` and `stages/collapse.ts` all read live rects, and an
