@@ -1,4 +1,4 @@
-# Behind the Dashboard — Agent Instructions
+# Dashboard Reflector — Agent Instructions
 
 A pedagogical tool that reveals possible gaps between what an educational platform's dashboard shows and what is actually happening in a classroom.
 

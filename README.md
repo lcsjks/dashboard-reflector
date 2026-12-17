@@ -1,5 +1,7 @@
 # Dashboard Reflector
 
+*An Interactive Tool for Critical Reflection on Datafied Education*
+
 An interactive tool that aims to show that learning platforms are never "neutral" instruments. Dashboards make pedagogical, normative choices that influence teaching and learning in classrooms. In the game, you take the role of a teacher looking at a class dashboard, moving through common platform features and settings. 
 
 **Try it:** <https://lcsjks.github.io/dashboard-reflector/>
@@ -43,6 +45,12 @@ up to date as the project changes.
 
 Every push to `main` runs the tests and the build in GitHub Actions and publishes the
 result to GitHub Pages ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+
+## Citation
+
+If you use Dashboard Reflector in your research, teaching or other academic work, please
+cite it. The citation metadata is in [`CITATION.cff`](CITATION.cff); on GitHub, **Cite this
+repository** in the sidebar turns it into a ready-made APA or BibTeX reference.
 
 ## Licence
 

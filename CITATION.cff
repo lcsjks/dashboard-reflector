@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: >-
+  If you use Dashboard Reflector in your research, teaching,
+  or other academic work, please cite it using the metadata below.
+type: software
+title: "Dashboard Reflector – An Interactive Tool for Critical Reflection on Datafied Education"
+version: 0.1.0
+authors:
+  - family-names: Joecks
+    given-names: Lucas
+    affiliation: Helmut-Schmidt-Universität
+abstract: >-
+  Dashboard Reflector is an interactive educational tool designed
+  to facilitate critical reflection on datafied education. Through
+  a simulated learning analytics dashboard, users explore how
+  data visualisations, classifications, performance indicators
+  and configurable thresholds embed pedagogical assumptions
+  and normative judgements. The tool invites users to critically
+  examine how digital learning platforms represent students
+  and shape perceptions of learning, achievement and educational
+  performance.
+keywords:
+  - datafication
+  - datafied education
+  - learning analytics
+  - educational dashboards
+  - critical data literacy
+  - digital education
+  - educational technology
+  - teacher education
+  - platformisation
+  - critical digital education
+license: CC-BY-NC-SA-4.0
+url: "https://lcsjks.github.io/dashboard-reflector/"
+repository-code: "https://github.com/lcsjks/dashboard-reflector"
