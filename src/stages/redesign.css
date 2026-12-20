@@ -328,11 +328,6 @@
   border-bottom: 1px solid #efeef7;
 }
 
-.redesign-feature:last-child {
-  border-bottom: none;
-  padding-bottom: 4px;
-}
-
 .redesign-feature__head {
   display: flex;
   align-items: center;
@@ -382,7 +377,8 @@
 /* Hidden inputs cannot carry their own ring, so the drawn part takes it. Same
    treatment as the global :focus-visible rule in styles/global.css. */
 .redesign-switch__input:focus-visible + .redesign-switch__track,
-.redesign-check__input:focus-visible + .redesign-check__box {
+.redesign-check__input:focus-visible + .redesign-check__box,
+.redesign-segment__input:focus-visible + .redesign-segment__face {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -443,6 +439,138 @@
   border: solid #ffffff;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
+}
+
+/* ── the class view ─────────────────────────────────────────────────────────
+   The last section of the list, folded. Not an eighth feature: it changes how
+   all seven are drawn rather than whether one of them is, so it sits under them,
+   and the folded row names the view that is on so the frame is never hidden
+   along with the control. The seven features above it all carry a hairline
+   now, the last one included, which is what separates the two kinds.
+
+   Nothing here animates — not the fold, not the chevron, not the selection —
+   the same as every other change on this screen. */
+
+.redesign-views {
+  padding: 4px 0 6px;
+}
+
+.redesign-views__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #242424;
+  text-align: left;
+  cursor: pointer;
+}
+
+.redesign-views__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.redesign-views__heading {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.redesign-views__current {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #6b6b6b;
+}
+
+.redesign-views__chevron {
+  flex: none;
+  fill: none;
+  stroke: #4548a8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.redesign-views__toggle[aria-expanded="true"] .redesign-views__chevron {
+  transform: rotate(180deg);
+}
+
+.redesign-views__options {
+  min-width: 0;
+  margin: 2px 0 8px;
+  padding: 0;
+  border: none;
+}
+
+/* Read out as the group's name; the folded heading above already says it on
+   screen. */
+.redesign-views__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Side by side, an equal share each, two lines a label: three options in a
+   258px column will not fit on one line each, and stacking them would read as
+   a list of settings rather than one choice. */
+.redesign-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #efeef7;
+}
+
+.redesign-segment {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  cursor: pointer;
+}
+
+/* The radio is hidden with the other drawn inputs, in stage.css. */
+
+.redesign-segment__face {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 5px 2px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: #55556a;
+}
+
+.redesign-segment__input:checked + .redesign-segment__face {
+  background: #ffffff;
+  color: #3d3f9e;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(36, 36, 64, 0.16);
+}
+
+.redesign-views__hint {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b6b6b;
 }
 
 /* ══ putting the panel away ════════════════════════════════════════════════

@@ -5,6 +5,13 @@ export interface Student {
   name: string;
   initials: string;
   overallScore: number;
+  /**
+   * The overall score one week earlier. Authored, not derived — and never from
+   * `nextTestScore`, which is an authoring note the run does not render. Stage 4's
+   * individual-progress view compares a student with this rather than with the
+   * class.
+   */
+  previousScore: number;
   courseCompletionPct: number;
   learningTimeMin: number;
   hintsPerTask: number;
@@ -16,6 +23,18 @@ export interface Student {
   /** Length of the ended streak, for the alert copy. */
   lastStreakLength: number | null;
   nextTestScore: number;
+}
+
+/**
+ * How many students in the class are at each stage on one topic. Class level
+ * only: nothing maps a student to a topic, so a view built from these cannot
+ * identify anyone by construction. The three counts add up to the roster.
+ */
+export interface TopicResult {
+  id: string;
+  secure: number;
+  developing: number;
+  notYet: number;
 }
 
 export interface Thresholds {

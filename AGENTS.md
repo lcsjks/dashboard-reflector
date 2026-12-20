@@ -11,7 +11,8 @@ server or install. Five linear stages:
 1. **Class overview** — welcome, intro card, then a convincing vendor-style dashboard to browse
 2. **Case resolution** — three pairs, each run as Compare, Reveal, Synthesis
 3. **Class level** — a recommendation the platform makes, then four claims about the product
-4. **Critical platform redesign** — switch the product's measures and interpretations off, live
+4. **Critical platform redesign** — switch the product's measures and interpretations off,
+   and choose how the class is shown, live
 5. **Reflection** — sit with the reflection questions
 
 Stages 1-3 argue that the dashboard is an argument. Stage 4 hands over the design choices.
@@ -22,7 +23,7 @@ Stages 1-3 argue that the dashboard is an argument. Stage 4 hands over the desig
 |---|---|
 | `npm run dev` | Vite dev server |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `vitest run` — 109 tests across 7 files |
+| `npm test` | `vitest run` — 132 tests across 7 files |
 | `npm run build` | typecheck, then build the single-file artifact |
 
 There is no linter configured. Do not invoke one.
@@ -67,7 +68,21 @@ why it is here as a bare imperative. The reasoning lives in the spec named besid
 ### Don't collect blanks; it does not restructure
 When a measure is switched off in stage 4 the slot, column, panel and spacing stay exactly
 where they were and the contents go. `blankUnless` returns `visibility: hidden` — **never
-a conditional render.**
+a conditional render.** That holds inside every view: a single measure switched off
+still blanks in place.
+
+Three exceptions are sanctioned. Do not "fix" them back:
+
+1. **Changing the view.** Individual progress changes cell contents and row order and
+   keeps the geometry. By topic takes the student table out of the layout and puts the
+   topic overview in its place, so the table card resizes and the panels below move.
+2. **A panel area with nothing left in it collapses** — the panel row when Access time,
+   Streak and Hints are all off, the "Avg. time per task" card when it is off.
+3. **By topic restructures the panels it anonymises** — whole-class spreads instead of
+   named bars, no name lists.
+
+Taking something out of the layout is `goneUnless` (`display: none`, still mounted, so
+every anchor stays). Nothing else may use it.
 
 This governs the *product*. The tool's own chrome — stage 3's student list, stage 5's
 appendix — is a plain conditional render and is supposed to grow when asked.
@@ -102,8 +117,9 @@ stage 4's display settings are `useState` inside their stage, never `Session`. N
 downstream reads them and nothing downstream may start.
 
 ### Out of scope (YAGNI)
-No scenario-authoring UI, no multi-user or facilitator view, no aggregation, no accounts,
-no analytics, no alternate scenarios or difficulty levels. One class, one run.
+No scenario-authoring UI, no multi-user or facilitator view, no aggregation across runs or
+users, no accounts, no analytics, no alternate scenarios or difficulty levels. One class,
+one run. (Stage 4's class-level topic view is in scope.)
 
 ## Key pedagogical signals — do not break
 
@@ -133,7 +149,7 @@ touching the roster or the copy. Two bind everywhere, including in `stages/`:
 Before claiming any work is complete:
 
 1. `npm run typecheck` — must be clean.
-2. `npm test` — must be **109 passing across 7 files**.
+2. `npm test` — must be **132 passing across 7 files**.
 3. Name which suites cover what you touched. Several tests read source and stylesheets
    **from disk** (`script.test.ts`, `reveal.test.ts`, `narrow-screen.test.ts`), so a rename
    in `dashboard/` can fail a test in `stages/`.

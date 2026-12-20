@@ -2,7 +2,14 @@ import type { Student } from "../types";
 import { copy } from "../scenario";
 import { useAnchor } from "./anchor";
 import { blankUnless, useDisplaySettings } from "./settings";
-import { classHintAverage, firstNameWithInitial, topHintUsers, bottomHintUsers } from "./derive";
+import {
+  classHintAverage,
+  firstNameWithInitial,
+  hintSpread,
+  topHintUsers,
+  bottomHintUsers,
+} from "./derive";
+import { SpreadBars } from "./SpreadBars";
 
 interface HintsPanelProps {
   students: Student[];
@@ -27,13 +34,21 @@ const BAR_CEILING = 7;
  *
  * Stage 4 can take the colours off. The rates are unchanged and the bars are the
  * same length; what goes is the claim that one end of the list is a problem.
+ *
+ * In the by-topic view the class average stays and the named bars — the class
+ * row with them, since it only measured the names against something — give way
+ * to the whole class by hints per task. The colours keep their meaning there:
+ * the lightest band green and the heaviest red while they are on, all of it in
+ * the neutral accent while they are off.
  */
 export function HintsPanel({ students }: HintsPanelProps) {
   const panel = useAnchor("panel:hints");
-  const { showHints, hintColors } = useDisplaySettings();
+  const { view, showHints, hintColors } = useDisplaySettings();
   const average = classHintAverage(students);
   const leaders = topHintUsers(students, LEADERS_SHOWN);
   const lowest = bottomHintUsers(students, LOWEST_SHOWN);
+  const anonymous = view === "topics";
+  const spread = hintSpread(students);
 
   // The class row is already drawn in the product's own accent, which carries no
   // verdict — so it is what the other rows fall back to.
@@ -50,48 +65,61 @@ export function HintsPanel({ students }: HintsPanelProps) {
           <span className="vd-stat__label">{copy.hints.averageCaption}</span>
         </p>
 
-        <ul className="vd-bars">
-          {leaders.map((student) => (
-            <li key={student.id} className="vd-bars__row">
-              <span className="vd-bars__name">{firstNameWithInitial(student)}</span>
+        {anonymous ? (
+          <SpreadBars
+            caption={copy.hints.spreadCaption}
+            bands={spread}
+            fill={(i) => {
+              if (!hintColors) return NEUTRAL;
+              if (i === 0) return "vd-bars__fill--green";
+              if (i === spread.length - 1) return "vd-bars__fill--red";
+              return NEUTRAL;
+            }}
+          />
+        ) : (
+          <ul className="vd-bars">
+            {leaders.map((student) => (
+              <li key={student.id} className="vd-bars__row">
+                <span className="vd-bars__name">{firstNameWithInitial(student)}</span>
+                <span className="vd-bars__track">
+                  <i
+                    className={`vd-bars__fill ${hintColors ? "vd-bars__fill--red" : NEUTRAL}`}
+                    style={{ width: `${(student.hintsPerTask / BAR_CEILING) * 100}%` }}
+                  />
+                </span>
+                <span className="vd-bars__value vd-bars__value--tight">
+                  {student.hintsPerTask.toFixed(1)}
+                </span>
+              </li>
+            ))}
+            <li className="vd-bars__row">
+              <span className="vd-bars__name">{copy.hints.classRowLabel}</span>
               <span className="vd-bars__track">
                 <i
-                  className={`vd-bars__fill ${hintColors ? "vd-bars__fill--red" : NEUTRAL}`}
-                  style={{ width: `${(student.hintsPerTask / BAR_CEILING) * 100}%` }}
+                  className={`vd-bars__fill ${NEUTRAL}`}
+                  style={{ width: `${(average / BAR_CEILING) * 100}%` }}
                 />
               </span>
               <span className="vd-bars__value vd-bars__value--tight">
-                {student.hintsPerTask.toFixed(1)}
+                {average.toFixed(1)}
               </span>
             </li>
-          ))}
-          <li className="vd-bars__row">
-            <span className="vd-bars__name">{copy.hints.classRowLabel}</span>
-            <span className="vd-bars__track">
-              <i
-                className={`vd-bars__fill ${NEUTRAL}`}
-                style={{ width: `${(average / BAR_CEILING) * 100}%` }}
-              />
-            </span>
-            <span className="vd-bars__value vd-bars__value--tight">
-              {average.toFixed(1)}
-            </span>
-          </li>
-          {lowest.map((student) => (
-            <li key={student.id} className="vd-bars__row">
-              <span className="vd-bars__name">{firstNameWithInitial(student)}</span>
-              <span className="vd-bars__track">
-                <i
-                  className={`vd-bars__fill ${hintColors ? "vd-bars__fill--green" : NEUTRAL}`}
-                  style={{ width: `${(student.hintsPerTask / BAR_CEILING) * 100}%` }}
-                />
-              </span>
-              <span className="vd-bars__value vd-bars__value--tight">
-                {student.hintsPerTask.toFixed(1)}
-              </span>
-            </li>
-          ))}
-        </ul>
+            {lowest.map((student) => (
+              <li key={student.id} className="vd-bars__row">
+                <span className="vd-bars__name">{firstNameWithInitial(student)}</span>
+                <span className="vd-bars__track">
+                  <i
+                    className={`vd-bars__fill ${hintColors ? "vd-bars__fill--green" : NEUTRAL}`}
+                    style={{ width: `${(student.hintsPerTask / BAR_CEILING) * 100}%` }}
+                  />
+                </span>
+                <span className="vd-bars__value vd-bars__value--tight">
+                  {student.hintsPerTask.toFixed(1)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

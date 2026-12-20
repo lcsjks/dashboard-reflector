@@ -7,6 +7,7 @@ import { StreakPanel } from "./StreakPanel";
 import { HintsPanel } from "./HintsPanel";
 import { TimePerTaskPanel } from "./TimePerTaskPanel";
 import { SpotlightProvider } from "./anchor";
+import { goneUnless, useDisplaySettings } from "./settings";
 import "./dashboard.css";
 
 interface DashboardProps {
@@ -26,6 +27,15 @@ export function Dashboard({ students, thresholds, spotlight }: DashboardProps) {
   const key = (spotlight ?? []).join("|");
   const ids = useMemo(() => new Set(key ? key.split("|") : []), [key]);
 
+  // One or two panels switched off blank in place, so the ones left keep their
+  // places. All three off leaves a row of empty white boxes, which says nothing
+  // the missing row does not — so the row goes, and the card below moves up.
+  // A class rather than an unmount: the panels and their anchors stay mounted.
+  const settings = useDisplaySettings();
+  const panelRow = goneUnless(
+    settings.showAccessTime || settings.showStreaks || settings.showHints,
+  );
+
   return (
     <SpotlightProvider ids={ids}>
       <div className={`vd ${ids.size > 0 ? "vd--spotlighting" : ""}`}>
@@ -34,7 +44,7 @@ export function Dashboard({ students, thresholds, spotlight }: DashboardProps) {
         <div className="vd-body">
           <ClassTable students={students} thresholds={thresholds} />
 
-          <div className="vd-panels">
+          <div className={`vd-panels ${panelRow}`}>
             <AccessTimePanel students={students} />
             <StreakPanel students={students} />
             <HintsPanel students={students} />

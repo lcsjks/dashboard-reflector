@@ -17,6 +17,12 @@ import type { Student } from "../types";
  * further along than two students labelled "Doing well". A completion column
  * that descended with the score would be the score column drawn twice.
  *
+ * `previousScore` is last week's overall score, which stage 4's individual
+ * progress view compares each student against. It is authored so the frame
+ * changes who stands out: two of the three largest improvers are red, and three
+ * green students have slipped. It is not derived from `nextTestScore`, and
+ * nothing in the dashboard reads that.
+ *
  * `activityByBin` holds 12 two-hour bins running 06:00 -> 06:00 and sums to 1.
  * Each student's share in bins 8-11 (22:00-06:00) is the night share the
  * access-time caption is derived from, bins 4-5 (14:00-18:00) are the
@@ -34,6 +40,7 @@ export const students: Student[] = [
     name: "Amara Okafor",
     initials: "AO",
     overallScore: 94,
+    previousScore: 97,
     courseCompletionPct: 88,
     learningTimeMin: 185,
     hintsPerTask: 1.4,
@@ -48,6 +55,7 @@ export const students: Student[] = [
     name: "Liam Petrov",
     initials: "LP",
     overallScore: 91,
+    previousScore: 90,
     courseCompletionPct: 82,
     learningTimeMin: 230,
     hintsPerTask: 1.2,
@@ -62,6 +70,7 @@ export const students: Student[] = [
     name: "Sofia Marchetti",
     initials: "SM",
     overallScore: 87,
+    previousScore: 85,
     courseCompletionPct: 91,
     learningTimeMin: 175,
     hintsPerTask: 6.2,
@@ -76,6 +85,7 @@ export const students: Student[] = [
     name: "Noah Kim",
     initials: "NK",
     overallScore: 84,
+    previousScore: 90,
     courseCompletionPct: 62,
     learningTimeMin: 190,
     hintsPerTask: 2.1,
@@ -90,6 +100,7 @@ export const students: Student[] = [
     name: "Inês Duarte",
     initials: "ID",
     overallScore: 77,
+    previousScore: 77,
     courseCompletionPct: 71,
     learningTimeMin: 175,
     hintsPerTask: 3.3,
@@ -104,6 +115,7 @@ export const students: Student[] = [
     name: "Jonas Weber",
     initials: "JW",
     overallScore: 76,
+    previousScore: 80,
     courseCompletionPct: 66,
     learningTimeMin: 160,
     hintsPerTask: 2.3,
@@ -118,6 +130,7 @@ export const students: Student[] = [
     name: "Hana Lindqvist",
     initials: "HL",
     overallScore: 72,
+    previousScore: 69,
     courseCompletionPct: 64,
     learningTimeMin: 185,
     hintsPerTask: 2.5,
@@ -132,6 +145,7 @@ export const students: Student[] = [
     name: "Priya Raman",
     initials: "PR",
     overallScore: 70,
+    previousScore: 72,
     courseCompletionPct: 59,
     learningTimeMin: 135,
     hintsPerTask: 2.0,
@@ -146,6 +160,7 @@ export const students: Student[] = [
     name: "Mei Lin Chen",
     initials: "MC",
     overallScore: 69,
+    previousScore: 62,
     courseCompletionPct: 58,
     learningTimeMin: 130,
     hintsPerTask: 1.8,
@@ -160,6 +175,7 @@ export const students: Student[] = [
     name: "Diego Salas",
     initials: "DS",
     overallScore: 68,
+    previousScore: 69,
     courseCompletionPct: 51,
     learningTimeMin: 125,
     hintsPerTask: 0.7,
@@ -174,6 +190,7 @@ export const students: Student[] = [
     name: "Tomas Novak",
     initials: "TN",
     overallScore: 64,
+    previousScore: 59,
     courseCompletionPct: 78,
     learningTimeMin: 165,
     hintsPerTask: 6.1,
@@ -188,6 +205,7 @@ export const students: Student[] = [
     name: "Emil Bauer",
     initials: "EB",
     overallScore: 61,
+    previousScore: 66,
     courseCompletionPct: 49,
     learningTimeMin: 95,
     hintsPerTask: 3.8,
@@ -202,6 +220,7 @@ export const students: Student[] = [
     name: "Yara Haddad",
     initials: "YH",
     overallScore: 58,
+    previousScore: 49,
     courseCompletionPct: 67,
     learningTimeMin: 170,
     hintsPerTask: 5.9,
@@ -216,6 +235,7 @@ export const students: Student[] = [
     name: "Ola Sørensen",
     initials: "OS",
     overallScore: 54,
+    previousScore: 50,
     courseCompletionPct: 47,
     learningTimeMin: 220,
     hintsPerTask: 4.2,
@@ -230,6 +250,7 @@ export const students: Student[] = [
     name: "Felix Braun",
     initials: "FB",
     overallScore: 49,
+    previousScore: 51,
     courseCompletionPct: 38,
     learningTimeMin: 55,
     hintsPerTask: 6.8,
@@ -244,6 +265,7 @@ export const students: Student[] = [
     name: "Ruth Adeyemi",
     initials: "RA",
     overallScore: 46,
+    previousScore: 35,
     courseCompletionPct: 34,
     learningTimeMin: 40,
     hintsPerTask: 1.1,

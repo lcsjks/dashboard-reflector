@@ -332,6 +332,8 @@ export const copy = {
     invitation: [
       "For each measure, decide whether the platform should collect it. If it does, " +
         "decide whether the dashboard should also interpret it for users.",
+      "You can also choose how the class is shown: as the vendor’s ranked list, as each " +
+        "student’s individual progress, or by topic with no names.",
       "Choose what feels right to you. There is no “correct” version. Reset puts the " +
         "vendor’s dashboard back whenever you want it.",
     ],
@@ -358,7 +360,17 @@ export const copy = {
      * never has to work out which control moves which part of the screen.
      */
     features: {
-      score: { name: "Overall score", representation: "Colour-code score bands" },
+      /**
+       * The score's colour switch governs whatever verdict layer the current view
+       * draws, so its label names that layer: the bands, the direction of a
+       * change, or the topic segments. The other six labels never change.
+       */
+      score: {
+        name: "Overall score",
+        representation: "Colour-code score bands",
+        representationProgress: "Colour-code change",
+        representationTopics: "Colour-code topic results",
+      },
       completion: { name: "Course completion", representation: "Show percentage" },
       learningTime: {
         name: "Learning time this week",
@@ -368,6 +380,27 @@ export const copy = {
       accessTime: { name: "Access time", representation: "Highlight late-night activity" },
       streaks: { name: "Streak", representation: "Show intervention warning" },
       taskTime: { name: "Avg. time per task", representation: "Colour-code time bands" },
+    },
+
+    /**
+     * The frame the product draws the class in, folded at the foot of the list.
+     * Each option is two lines in the control and one, joined with a space, under
+     * the folded heading — so the teacher can see which frame is on without
+     * opening it. The legend is for screen readers only.
+     */
+    views: {
+      heading: "Reordering class view",
+      legend: "Show the class as",
+      options: {
+        ranking: ["Ranked list", "(default)"],
+        progress: ["Individual", "progress"],
+        topics: ["By topic,", "no names"],
+      },
+      hints: {
+        ranking: "Every student against the class, in score order.",
+        progress: "Every student against their own result last week.",
+        topics: "The whole class by topic. No student is named.",
+      },
     },
   },
 
@@ -380,10 +413,19 @@ export const copy = {
   table: {
     title: "How everyone is doing",
     subtitle: "sorted by overall score",
+    /**
+     * Stage 4's individual progress view. It names the row order, not the score,
+     * so it stays on screen when the score is switched off.
+     */
+    subtitleAlphabetical: "in alphabetical order",
+    /** Stage 4's by-topic view, where the card holds the class and no rows. */
+    titleTopics: "How the class is doing by topic",
     columns: {
       rank: "#",
       student: "Student",
       score: "Overall score",
+      /** The score column in the individual progress view. */
+      change: "Change since last week",
       completion: "Course completion",
       learningTime: "Learning time this week",
       /** The same column, named after what the platform actually records. */
@@ -397,9 +439,31 @@ export const copy = {
        * not, which is what keeps the neutral pair a pair.
        */
       scoreShort: "Score",
+      changeShort: "Change",
       completionShort: "Completion",
       learningTimeShort: "Learning time",
       learningTimeNeutralShort: "Time on platform",
+    },
+  },
+
+  /**
+   * The by-topic view. Names only — the counts are in `scenario/topics.ts`, keyed
+   * by the same ids, and the class-summary figures are assembled in
+   * `dashboard/derive.ts`.
+   */
+  topics: {
+    columnTopic: "Topic",
+    names: {
+      systems: "Systems of equations",
+      quadratics: "Quadratic functions",
+      polynomials: "Polynomial division",
+      exponentials: "Exponential functions",
+      logarithms: "Logarithms",
+    },
+    segments: {
+      secure: "Secure",
+      developing: "Developing",
+      notYet: "Not yet",
     },
   },
 
@@ -419,6 +483,8 @@ export const copy = {
     title: "Streak",
     subtitle: "days in a row with some practice",
     unit: "d",
+    /** Over the whole-class spread that replaces the leaderboard in the by-topic view. */
+    spreadCaption: "Students by streak length",
   },
 
   hints: {
@@ -426,6 +492,19 @@ export const copy = {
     subtitle: "how often students ask the app for help",
     averageCaption: "hints per task, class average",
     classRowLabel: "Class",
+    /** Over the whole-class spread that replaces the named bars in the by-topic view. */
+    spreadCaption: "Students by hints per task",
+  },
+
+  /**
+   * The words the by-topic view's spread labels are built from. The labels
+   * themselves quote the band edges, so they are assembled in
+   * `dashboard/derive.ts`: "fewer than 5 days", "5–9 days", "6 or more".
+   */
+  spread: {
+    fewerThan: "fewer than",
+    orMore: "or more",
+    days: "days",
   },
 
   timePerTask: {
@@ -462,13 +541,14 @@ export const copy = {
      * recorded went back to stage 3, where the product is still on screen to be
      * asked about; what stays here is what only makes sense once the run is over.
      *
-     * The first asks what the teacher switched off. That is a question, not a
-     * tally — nothing on this screen reads the stage 4 settings, and a dashboard
-     * stripped bare and one left untouched still arrive here identically.
+     * The first asks what the teacher switched off or changed — the view as well
+     * as the switches. That is a question, not a tally — nothing on this screen
+     * reads the stage 4 settings, and a dashboard stripped bare and one left
+     * untouched still arrive here identically.
      */
     reflectionQuestions: [
-      "What did you switch off, and what might be gained or lost because of that " +
-        "choice?",
+      "What did you switch off or change, and what might be gained or lost because " +
+        "of that choice?",
       "Which students stand out on a dashboard like this, and which become harder to " +
         "see?",
       "What is the teacher’s role when the platform not only shows data but also " +

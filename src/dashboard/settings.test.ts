@@ -3,6 +3,7 @@ import {
   DEFAULT_DISPLAY_SETTINGS,
   VENDOR_DISPLAY_SETTINGS,
   blankUnless,
+  goneUnless,
 } from "./settings";
 
 /**
@@ -19,6 +20,7 @@ import {
 describe("default display settings", () => {
   it("ships every measure and every representation on", () => {
     for (const [key, value] of Object.entries(DEFAULT_DISPLAY_SETTINGS)) {
+      if (typeof value !== "boolean") continue;
       if (key === "completionReminderButton") continue;
       expect(value, key).toBe(true);
     }
@@ -28,12 +30,29 @@ describe("default display settings", () => {
     expect(DEFAULT_DISPLAY_SETTINGS.completionReminderButton).toBe(false);
   });
 
-  it("pairs every measure with exactly one representation flag, plus one standalone", () => {
+  it("draws the vendor's ranked list until the teacher picks another view", () => {
+    expect(DEFAULT_DISPLAY_SETTINGS.view).toBe("ranking");
+  });
+
+  it("pairs every measure with exactly one representation flag, plus one action and the view", () => {
     const keys = Object.keys(DEFAULT_DISPLAY_SETTINGS);
-    const shown = keys.filter((k) => k.startsWith("show"));
-    expect(shown).toHaveLength(7);
-    // 7 show* keys + 7 representation keys + 1 standalone (completionReminderButton)
-    expect(keys).toHaveLength(shown.length * 2 + 1);
+    const flags = Object.entries(DEFAULT_DISPLAY_SETTINGS)
+      .filter(([, value]) => typeof value === "boolean")
+      .map(([key]) => key);
+
+    const measures = flags.filter((k) => k.startsWith("show"));
+    const action = flags.filter((k) => k === "completionReminderButton");
+    const representations = flags.filter(
+      (k) => !k.startsWith("show") && k !== "completionReminderButton",
+    );
+
+    expect(measures).toHaveLength(7);
+    expect(representations).toHaveLength(measures.length);
+    expect(action).toEqual(["completionReminderButton"]);
+
+    // The one setting that is not a flag: the frame the product draws in.
+    const others = keys.filter((k) => !flags.includes(k));
+    expect(others).toEqual(["view"]);
   });
 });
 
@@ -58,5 +77,21 @@ describe("blankUnless", () => {
 
   it("adds nothing at all while the feature is on", () => {
     expect(blankUnless(true)).toBe("");
+  });
+});
+
+/**
+ * The restructuring counterpart, for the three places stage 4 may take something
+ * out of the layout. A different class from `blankUnless` on purpose: swapping
+ * one for the other is exactly the change the blanking rule exists to stop.
+ */
+describe("goneUnless", () => {
+  it("takes a slot out of the layout without unmounting it", () => {
+    expect(goneUnless(false)).toBe("vd-gone");
+    expect(goneUnless(false)).not.toBe(blankUnless(false));
+  });
+
+  it("adds nothing at all while the slot is shown", () => {
+    expect(goneUnless(true)).toBe("");
   });
 });

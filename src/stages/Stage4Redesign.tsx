@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Session, Student, Thresholds } from "../types";
-import type { DisplaySettings } from "../dashboard";
+import type { DashboardView, DisplayFlag, DisplaySettings } from "../dashboard";
 import { Dashboard, DisplaySettingsProvider, VENDOR_DISPLAY_SETTINGS } from "../dashboard";
 import { copy } from "../scenario";
 import {
@@ -118,8 +118,12 @@ export function Stage4Redesign({
 
   const open = panelOpen ?? !drawer;
 
-  const change = (key: keyof DisplaySettings, value: boolean) =>
+  const change = (key: DisplayFlag, value: boolean) =>
     setSettings((prev) => ({ ...prev, [key]: value }));
+
+  // The view is not a switch, so it has its own path in rather than riding the
+  // boolean one. Changing it leaves every flag where the teacher left it.
+  const changeView = (view: DashboardView) => setSettings((prev) => ({ ...prev, view }));
 
   const reset = () => setSettings(VENDOR_DISPLAY_SETTINGS);
 
@@ -360,6 +364,7 @@ export function Stage4Redesign({
         <RedesignPanel
           settings={settings}
           onChange={change}
+          onViewChange={changeView}
           onReset={reset}
           onClose={() => setPanelOpen(false)}
           onFinish={finish}

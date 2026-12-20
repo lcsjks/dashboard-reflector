@@ -14,6 +14,8 @@ export {
   DisplaySettingsProvider,
   DEFAULT_DISPLAY_SETTINGS,
   VENDOR_DISPLAY_SETTINGS,
+  type DashboardView,
+  type DisplayFlag,
   type DisplaySettings,
 } from "./settings";
 

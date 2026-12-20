@@ -20,7 +20,8 @@
    sibling element is what gets painted. Two panels do this. */
 .rec-switch__input,
 .redesign-switch__input,
-.redesign-check__input {
+.redesign-check__input,
+.redesign-segment__input {
   position: absolute;
   top: 0;
   left: 0;

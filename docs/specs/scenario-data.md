@@ -25,16 +25,38 @@ read the run as prose, read `copy.ts` or run the tool; nothing else transcribes 
 in the run reads them. **No reveal states who actually did better on the next test** —
 that the dashboard cannot tell you *is* the answer. Do not "restore" an outcome to the UI.
 
+`scenario.test.ts` guards the dashboard side of this: it reads every `.ts`/`.tsx` file in
+`src/dashboard/` from disk and fails if `nextTestScore` or `actuallyBetterId` appears in
+any of them. Stage 4's progress view is the obvious temptation — "change" sits one field
+away from "next test" — and the guard is what keeps the two apart.
+
 ### The `copy.ts` / `derive.ts` boundary
 
 **Every sentence that quotes a number or a set of names is assembled in
 `dashboard/derive.ts` from the roster** — the two access-time captions, the streak
 alert, the class hint average, the bucket rosters, and the seven students stage 3's
-recommendation selects. `copy.ts` holds only the fixed fragments.
+recommendation selects. Stage 4's other views add their own: the anonymous captions and
+streak alert, the two spreads, the completion and learning-time summaries, and the signed
+change. `copy.ts` holds only the fixed fragments.
 
 That is what makes it impossible to edit a student and leave the prose contradicting
-them. `scenario.test.ts` pins the exact strings `accessTimeCaption` and `streakAlert`
-produce. **A rescore must move the roster and the sentences together or not at all.**
+them. `scenario.test.ts` pins the exact strings `accessTimeCaption`, `streakAlert` and
+their anonymous twins produce, and both summaries. **A rescore must move the roster and
+the sentences together or not at all.**
+
+### Stage 4's other views
+
+- **`Student.previousScore`** — last week's overall score, a whole number, authored for
+  the individual progress view only. The change is `overallScore − previousScore`;
+  `PROGRESS_STEADY_MAX` (2) in `derive.ts` decides which changes read as steady.
+- **`scenario/topics.ts`** — five `TopicResult`s, each counting how many of the class are
+  secure, developing or not yet there on that topic. They are **class counts by
+  construction**: nothing maps a student to a topic, so the by-topic view cannot name
+  anyone however it is drawn. Display names are in `copy.topics.names`.
+- **The spreads** — `streakSpread` and `hintSpread` sort the whole class into four
+  half-open bands each (`STREAK_SPREAD_EDGES` 5/10/15, `HINT_SPREAD_EDGES` 2/4/6). The
+  streak edges start at `STREAK_ALERT_MIN_DAYS`, so the bands from 5 up add to the
+  alert's own "11 of 16" and the panel cannot disagree with its warning.
 
 ## `grading/`
 
@@ -82,6 +104,18 @@ Pinned by `scenario.test.ts`. Change a student and run the suite.
   directions (some of the seven are amber; a red student is left off).
 - Stage 5's appendix carries exactly two Explore links and six Read references, every
   `href` https with a path, every reference cited, all six resolving through `doi.org`.
+- Every `previousScore` is a whole number and every week's change lies in −10..+12.
+  With the steady margin at ±2 the class splits **6 improved / 6 steady / 4 declined**.
+- **A red student is among the three largest improvers** (Adeyemi +11, Haddad +9) and
+  **a green student is slipping** by more than the steady margin (Kim −6, Weber −4,
+  Okafor −3). This is the progress view's argument: the frame decides who looks like the
+  problem. The run never narrates it — stage 4 has no script.
+- Alphabetical order is by surname with the locale pinned to `"en"`, so Sørensen sorts
+  after Salas on every machine rather than last under a Danish or Norwegian locale.
+- Every topic row sums to the class (16), every topic has a display name, and at least
+  one topic has six or more students at "not yet" (Logarithms, 7): **a need the whole
+  class shares**, which no per-student row can show.
+- Both spreads account for all 16 students.
 
 ## Key pedagogical signals — do not break
 

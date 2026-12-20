@@ -190,9 +190,11 @@ product that is already there, and switches arriving alongside it would read as 
 That screen is the live dashboard with a sticky control panel beside it: seven features,
 each a **switch** for whether the measure is collected at all and, nested under it while it
 is, one **representation** checkbox — two under course completion, because the second is
-the "Send completion reminder" button, which the teacher meets here for the first time. A
-**Reset** in the panel header restores every flag, so the teacher can always get the
-vendor's own dashboard back, action button included. Everything is available at once and
+the "Send completion reminder" button, which the teacher meets here for the first time.
+Below the seven, a folded section chooses **how the class is shown** (see below). A
+**Reset** in the panel header restores every flag and the Ranked list view, so the teacher
+can always get the vendor's own dashboard back, action button included. It does not open
+or close the view section: that fold is panel chrome, not a setting. Everything is available at once and
 every change lands immediately — no Apply, no transitions.
 
 **The panel is a column with a pinned foot.** Head, scrolling list, then
@@ -225,11 +227,32 @@ The panel's switches and checkboxes are native `<input type="checkbox">` with
 `appearance: none`, redrawn in CSS rather than click-handled `<span>`s, which keeps them
 tabbable and keeps the focus ring the browser's own.
 
+**"Reordering class view" is the last section of the list, and it starts folded.** The
+vendor chose to show every student against the class without saying it had chosen
+anything; this is where that choice is handed over. It comes after the seven features
+because the switches teach what a measure is first. Folded, it is one full-width
+`<button>` (`aria-expanded`, `aria-controls`) carrying the heading, the current view and a
+chevron. Open, it is a `<fieldset>` with a visually hidden legend and three native
+`<input type="radio">` **side by side** as a segmented control, each with a **two-line
+label** — "Ranked list / (default)", "Individual / progress", "By topic, / no names" —
+and one line under them that says what the chosen view compares. The radios are hidden
+and redrawn the way the checkboxes are, so arrow keys move between them and the focus ring
+lands on the drawn face. Opening scrolls the section into view
+(`scrollIntoView({ block: "nearest" })`); at the foot of a scrolling list most of what
+unfolds would otherwise be below the edge. The fold's state is `useState` in
+`RedesignPanel`, and nothing outside the panel reads it.
+
+**The score's colour label follows the view.** The flag is always `scoreColors`; its label
+names what it colours in the view showing — "Colour-code score bands", "Colour-code
+change", "Colour-code topic results". No switch is greyed out in any view: each keeps its
+meaning in all three, which is set out in `docs/specs/dashboard.md`.
+
 The two questions the stage exists to make tangible: *what should become data in the first
 place*, and *what does the dashboard add through the way it draws them*.
 
-**What switching things off does to the product** — the blanking rules, and why they are
-`visibility: hidden` — is in `docs/specs/dashboard.md`.
+**What switching things off does to the product** — the blanking rules, why they are
+`visibility: hidden`, what each view does and the three places it may restructure — is in
+`docs/specs/dashboard.md`.
 
 **Representation controls disappear when their measure is off**, but the underlying flag is
 left alone — switch the measure back on and the interpretive layer returns as the teacher
@@ -271,8 +294,9 @@ dashboard's palette. `reflection.css` and `resources.css` once borrowed the prod
 card language on the argument that the close should speak in the product's own voice;
 that argument is retired. Do not restore it.
 
-The first question asks what the teacher switched off in stage 4. That is a question, not a
-tally — **nothing on this screen reads those settings.** The fourth, on whether parents should
+The first question asks what the teacher switched off or changed in stage 4 — the view as
+well as the switches. That is a question, not a tally — **nothing on this screen reads
+those settings.** The fourth, on whether parents should
 have access to the data, is the same kind: stage 3's platform offered to widen the audience
 for its own selection to the household, and this asks that back without reading what the
 teacher answered it with there. The split between the three and the two is authored in

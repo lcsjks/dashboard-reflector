@@ -3,6 +3,7 @@ import { students } from "./students";
 import { comparisons } from "./comparisons";
 import { copy } from "./copy";
 import { defaultThresholds } from "./thresholds";
+import { topics } from "./topics";
 import { classify } from "../grading";
 import {
   accessTimeCaption,
@@ -10,20 +11,36 @@ import {
   afterSchoolShare,
   afterSchoolWorkers,
   AFTER_SCHOOL_SHARE_CUTOFF,
+  alphabeticalOrder,
+  anonymousAccessTimeCaption,
+  anonymousAfterSchoolCaption,
+  anonymousStreakAlert,
   binLabel,
+  changeDirection,
   classActivityByBin,
   classHintAverage,
   completionReminderTargets,
   completionReminderTrigger,
+  completionSummary,
   COMPLETION_REMINDER_MAX_PCT,
   countOnStreak,
   endedStreaks,
+  formatChange,
   formatLearningTime,
   firstNameWithInitial,
   formatTaskTime,
+  hintSpread,
+  HINT_SPREAD_EDGES,
+  learningTimeScaleMax,
+  learningTimeSummary,
   nightShare,
   nightWorkers,
+  PROGRESS_STEADY_MAX,
+  scoreChange,
   streakAlert,
+  streakSpread,
+  STREAK_ALERT_MIN_DAYS,
+  STREAK_SPREAD_EDGES,
   studentTally,
   surname,
   timePerTaskBuckets,
@@ -149,6 +166,33 @@ describe("comparisons", () => {
   it("asks each mechanism exactly once", () => {
     const mechanisms = comparisons.map((c) => c.mechanism);
     expect(new Set(mechanisms).size).toBe(mechanisms.length);
+  });
+});
+
+/**
+ * The outcome fields are authored and never rendered, and the dashboard is where
+ * rendering happens — so the guarantee is that it never reads them, not that it
+ * happens to leave them alone today. Stage 4 gave it a second score to draw from,
+ * which made "derive last week from the next test" a tempting shortcut. Read from
+ * source, in the style of `script.test.ts`.
+ */
+describe("authoring notes", () => {
+  const sources = import.meta.glob("../dashboard/*.{ts,tsx}", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }) as Record<string, string>;
+
+  it("has the dashboard's source to read", () => {
+    expect(Object.keys(sources).some((p) => p.endsWith("derive.ts"))).toBe(true);
+    expect(Object.keys(sources).some((p) => p.endsWith("ClassTable.tsx"))).toBe(true);
+  });
+
+  it("are never read anywhere in the dashboard", () => {
+    for (const [path, source] of Object.entries(sources)) {
+      expect(source.includes("nextTestScore"), path).toBe(false);
+      expect(source.includes("actuallyBetterId"), path).toBe(false);
+    }
   });
 });
 
@@ -337,6 +381,164 @@ describe("time-per-task panel", () => {
     const buckets = timePerTaskBuckets(students);
     expect(buckets.fast.map((s) => s.id)).toContain("salas");
     expect(buckets.slow.map((s) => s.id)).toContain("novak");
+  });
+});
+
+/**
+ * Stage 4's individual progress view: each student against their own last week.
+ * What it has to show is that the frame changes who stands out — a red student
+ * near the top of the improvers, a green one slipping — so that is what is
+ * pinned, alongside the range that keeps the numbers plausible for one week.
+ */
+describe("individual progress", () => {
+  it("authors last week's score as a whole number for every student", () => {
+    for (const s of students) {
+      expect(Number.isInteger(s.previousScore), s.id).toBe(true);
+    }
+  });
+
+  it("keeps every week's change between −10 and +12", () => {
+    for (const s of students) {
+      expect(scoreChange(s), s.id).toBeGreaterThanOrEqual(-10);
+      expect(scoreChange(s), s.id).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it("puts a red student among the three largest improvers", () => {
+    const improvers = [...students].sort((a, b) => scoreChange(b) - scoreChange(a)).slice(0, 3);
+    expect(improvers.some((s) => classify(s, defaultThresholds) === "red")).toBe(true);
+  });
+
+  it("has a green student slipping by more than the steady margin", () => {
+    expect(
+      students.some(
+        (s) =>
+          classify(s, defaultThresholds) === "green" && scoreChange(s) < -PROGRESS_STEADY_MAX,
+      ),
+    ).toBe(true);
+  });
+
+  it("splits 6 improved, 6 steady and 4 declined", () => {
+    const directions = students.map(changeDirection);
+    expect(directions.filter((d) => d === "improved")).toHaveLength(6);
+    expect(directions.filter((d) => d === "steady")).toHaveLength(6);
+    expect(directions.filter((d) => d === "declined")).toHaveLength(4);
+  });
+
+  it("lists the class by surname, whatever the browser's locale", () => {
+    expect(alphabeticalOrder(students).map(surname)).toEqual([
+      "Adeyemi",
+      "Bauer",
+      "Braun",
+      "Chen",
+      "Duarte",
+      "Haddad",
+      "Kim",
+      "Lindqvist",
+      "Marchetti",
+      "Novak",
+      "Okafor",
+      "Petrov",
+      "Raman",
+      "Salas",
+      "Sørensen",
+      "Weber",
+    ]);
+  });
+
+  it("signs the change with a real minus sign and no verdict", () => {
+    expect(formatChange(4)).toBe("+4");
+    expect(formatChange(-3)).toBe("\u22123");
+    expect(formatChange(0)).toBe("0");
+  });
+});
+
+/**
+ * Stage 4's "By topic, no names" view. The topic results are class counts with
+ * no student in them, so what can drift is the arithmetic — a row that no longer
+ * adds up to the class — and the copy losing a name. The summary figures under
+ * the topics are derived like every other sentence that quotes the roster.
+ */
+describe("by topic", () => {
+  it("accounts for every student on every topic", () => {
+    for (const t of topics) {
+      expect(t.secure + t.developing + t.notYet, t.id).toBe(students.length);
+    }
+  });
+
+  it("names every topic in the copy", () => {
+    const names: Readonly<Record<string, string>> = copy.topics.names;
+    for (const t of topics) {
+      expect(names[t.id]?.trim(), t.id).toBeTruthy();
+    }
+  });
+
+  it("shows a need the whole class shares", () => {
+    expect(topics.some((t) => t.notYet >= 6)).toBe(true);
+  });
+
+  it("summarises completion as a range and a median", () => {
+    expect(completionSummary(students)).toBe("34–91% · median 63%");
+  });
+
+  it("summarises learning time, rounding the half-minute median first", () => {
+    expect(learningTimeSummary(students)).toBe("0 h 40 m – 3 h 50 m · median 2 h 48 m");
+    expect(learningTimeScaleMax(students)).toBe(240);
+  });
+
+  /**
+   * The panels in this view say the same things about the same students with
+   * nobody named. The strings are assembled the way the named ones are, so they
+   * are pinned the way the named ones are.
+   */
+  it("counts the access-time students instead of naming them", () => {
+    expect(anonymousAfterSchoolCaption(students)).toBe(
+      "Five students do their homework right after school, in the afternoon.",
+    );
+    expect(anonymousAccessTimeCaption(students)).toBe(
+      "Three students mostly work late at night.",
+    );
+  });
+
+  it("counts the ended streaks instead of naming them", () => {
+    expect(anonymousStreakAlert(students)).toBe(
+      "Two streaks just ended (9 and 4 days). 11 of 16 are on 5 days or more.",
+    );
+  });
+
+  it("spreads the whole class by streak length", () => {
+    expect(streakSpread(students)).toEqual([
+      { label: "fewer than 5 days", count: 5 },
+      { label: "5–9 days", count: 6 },
+      { label: "10–14 days", count: 2 },
+      { label: "15 days or more", count: 3 },
+    ]);
+  });
+
+  it("cuts the streak spread where the alert counts from", () => {
+    // The bands at or above the alert's edge are the alert's "11 of 16", so the
+    // panel and its own warning cannot disagree about the class.
+    expect(STREAK_SPREAD_EDGES[0]).toBe(STREAK_ALERT_MIN_DAYS);
+    const onStreak = streakSpread(students)
+      .slice(1)
+      .reduce((sum, band) => sum + band.count, 0);
+    expect(onStreak).toBe(countOnStreak(students, STREAK_ALERT_MIN_DAYS));
+  });
+
+  it("spreads the whole class by hints per task, in half-open bands", () => {
+    expect(HINT_SPREAD_EDGES).toEqual([2, 4, 6]);
+    expect(hintSpread(students)).toEqual([
+      { label: "fewer than 2", count: 5 },
+      { label: "2–4", count: 6 },
+      { label: "4–6", count: 2 },
+      { label: "6 or more", count: 3 },
+    ]);
+  });
+
+  it("accounts for every student in both spreads", () => {
+    for (const bands of [streakSpread(students), hintSpread(students)]) {
+      expect(bands.reduce((sum, band) => sum + band.count, 0)).toBe(students.length);
+    }
   });
 });
 

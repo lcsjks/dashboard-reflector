@@ -1,8 +1,10 @@
 import type { Student, Thresholds } from "../types";
 import { copy } from "../scenario";
 import { StudentRow } from "./StudentRow";
+import { TopicOverview } from "./TopicOverview";
+import { alphabeticalOrder } from "./derive";
 import { useSpotlight } from "./anchor";
-import { blankUnless, useDisplaySettings } from "./settings";
+import { blankUnless, goneUnless, useDisplaySettings } from "./settings";
 
 interface ClassTableProps {
   students: Student[];
@@ -35,11 +37,34 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
   // keep the ranking on screen after the teacher has taken the number off it.
   const scoreShown = blankUnless(settings.showScore);
 
+  // The individual progress view keeps the table and its geometry and changes
+  // what is in it: the change since last week where the score was, and the rows
+  // in alphabetical order. Never by change — a ranking of improvement is the
+  // comparison with the class again. The rank goes for the same reason, and the
+  // subtitle names the new order, which is not the score and so stays when the
+  // score is switched off.
+  const progress = settings.view === "progress";
+  const ordered = progress ? alphabeticalOrder(students) : students;
+  const rankShown = blankUnless(settings.showScore && !progress);
+
+  // The by-topic view is the one that restructures. The student table leaves the
+  // layout — still mounted, so every row's `useAnchor` and the column anchors are
+  // where they were — and the topic overview takes its place in flow, so the card
+  // is as tall as what it now holds and the panels below it move up. The
+  // subtitle has nothing left to name and blanks; the reminder button stays, on
+  // purpose: the platform can still act on students the teacher no longer sees.
+  const topicsView = settings.view === "topics";
+  const subtitleShown = topicsView ? blankUnless(false) : progress ? "" : scoreShown;
+
   return (
     <section className="vd-card vd-table-card">
       <header className="vd-table-head">
-        <h2 className="vd-card__title">{copy.table.title}</h2>
-        <span className={`vd-card__subtitle ${scoreShown}`}>{copy.table.subtitle}</span>
+        <h2 className="vd-card__title">
+          {topicsView ? copy.table.titleTopics : copy.table.title}
+        </h2>
+        <span className={`vd-card__subtitle ${subtitleShown}`}>
+          {progress ? copy.table.subtitleAlphabetical : copy.table.subtitle}
+        </span>
         <span className="vd-spacer" />
         <span
           className={blankUnless(settings.showCompletion && settings.completionReminderButton)}
@@ -62,11 +87,13 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
         </span>
       </header>
 
-      <table className={`vd-table ${litColumns}`}>
+      {topicsView && <TopicOverview students={students} />}
+
+      <table className={`vd-table ${litColumns} ${goneUnless(!topicsView)}`}>
         <thead>
           <tr>
             <th scope="col" className="vd-th--rank">
-              <span className={scoreShown}>{cols.rank}</span>
+              <span className={rankShown}>{cols.rank}</span>
             </th>
             <th scope="col" className="vd-th--student">{cols.student}</th>
             {/*
@@ -79,8 +106,10 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
             */}
             <th scope="col" className="vd-th--score" data-anchor="column:score">
               <span className={scoreShown}>
-                <span className="vd-wide-only">{cols.score}</span>
-                <span className="vd-tight-only">{cols.scoreShort}</span>
+                <span className="vd-wide-only">{progress ? cols.change : cols.score}</span>
+                <span className="vd-tight-only">
+                  {progress ? cols.changeShort : cols.scoreShort}
+                </span>
               </span>
             </th>
             <th scope="col" className="vd-th--progress" data-anchor="column:completion">
@@ -104,11 +133,11 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
           </tr>
         </thead>
         <tbody>
-          {students.map((student, i) => (
+          {ordered.map((student) => (
             <StudentRow
               key={student.id}
               student={student}
-              rank={i + 1}
+              rank={students.indexOf(student) + 1}
               thresholds={thresholds}
             />
           ))}

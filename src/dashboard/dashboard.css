@@ -36,6 +36,16 @@
   --vd-red-tint: #fdf1f3;
   --vd-red-ink: #a4262c;
 
+  /* change since last week — stage 4's individual progress view. An
+     improvement borrows the green band; a decline is blue, not red, after the
+     Danish national progression table: the frame is the student's own week,
+     and red is what this product paints a child it has judged. */
+  --vd-steady-tint: #f2f2f7;
+  --vd-steady-ink: #45454f;
+  --vd-blue: #3b7dd8;
+  --vd-blue-tint: #ecf2fc;
+  --vd-blue-ink: #1d4f8f;
+
   /* access-time bins — tinted by hour, not by value. The night bins borrow the
      band palette outright: the 22:00 bar is painted the same red as a "needs
      help" pill, which is the whole exhibit. */
@@ -294,6 +304,15 @@
 .vd-pill--red { background: var(--vd-red-tint); color: var(--vd-red-ink); }
 .vd-pill--red .vd-pill__dot { background: var(--vd-red); }
 
+/* The same pill carrying a signed change instead of a score: a dot and a
+   number, no verdict word. See ScorePill. */
+.vd-pill--improved { background: var(--vd-green-tint); color: var(--vd-green-ink); }
+.vd-pill--improved .vd-pill__dot { background: var(--vd-green-dot); }
+.vd-pill--steady { background: var(--vd-steady-tint); color: var(--vd-steady-ink); }
+.vd-pill--steady .vd-pill__dot { background: var(--vd-ink-mute); }
+.vd-pill--declined { background: var(--vd-blue-tint); color: var(--vd-blue-ink); }
+.vd-pill--declined .vd-pill__dot { background: var(--vd-blue); }
+
 /* ── progress bar ───────────────────────────────────────────────────────── */
 
 .vd-progress {
@@ -323,6 +342,152 @@
   flex: none;
   color: var(--vd-ink-soft);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── by topic ───────────────────────────────────────────────────────────────
+   Stage 4's third view, in the table card where the student rows were. The
+   header strip and the row rhythm are the class table's own, so it reads as the
+   same product drawing the same class another way. */
+
+.vd-topics__table,
+.vd-summary__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  color: var(--vd-ink);
+}
+
+.vd-topics__table thead tr {
+  background: var(--vd-shell);
+}
+
+.vd-topics__th {
+  padding: 9px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  color: #5b5b6b;
+}
+
+.vd-topics__th--name { width: 27%; padding-left: 20px; }
+.vd-topics__th--bar { width: 43%; }
+.vd-topics__th--count { width: 10%; text-align: right; }
+.vd-topics__th--count:last-child { padding-right: 20px; }
+
+.vd-topics__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vd-topics__swatch {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.vd-topics__row {
+  border-top: 1px solid var(--vd-line);
+}
+
+.vd-topics__name {
+  padding: 16px 10px 16px 20px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vd-topics__cell {
+  padding: 16px 10px;
+}
+
+.vd-topics__count {
+  padding: 16px 10px;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-topics__count:last-child {
+  padding-right: 20px;
+}
+
+/* Each segment's share of the bar is its count; the 2px gaps are white so the
+   three read as parts of one class rather than three bars. No cut marks: where
+   "secure" begins is not drawn as a fact. */
+.vd-topics__bar {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* The band palette's dot colours, with the score's colours on. */
+.vd-topics__seg--secure { background: var(--vd-green-dot); }
+.vd-topics__seg--developing { background: var(--vd-amber); }
+.vd-topics__seg--not-yet { background: var(--vd-red); }
+
+/* With them off, three shades of the product's own accent: still three groups,
+   and nothing about which end is the problem. */
+.vd-topics--neutral .vd-topics__seg--secure { background: var(--vd-brand-deep); }
+.vd-topics--neutral .vd-topics__seg--developing { background: var(--vd-brand-soft); }
+.vd-topics--neutral .vd-topics__seg--not-yet { background: #d6d4ee; }
+
+/* The class summary: the other two table columns as a range and a median, in
+   the topic table's column alignment. */
+.vd-summary {
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--vd-border);
+  background: #fbfbfe;
+}
+
+.vd-summary__label {
+  width: 27%;
+  padding: 12px 10px 12px 20px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.vd-summary__cell {
+  width: 43%;
+  padding: 12px 10px;
+}
+
+.vd-summary__figures {
+  width: 30%;
+  padding: 12px 20px 12px 10px;
+  text-align: right;
+  color: var(--vd-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-summary__track {
+  display: block;
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vd-track);
+}
+
+.vd-summary__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--vd-brand-soft);
+}
+
+.vd-summary__median {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #3f4287;
 }
 
 /* ── panels ─────────────────────────────────────────────────────────────── */
@@ -473,6 +638,31 @@
   color: var(--vd-ink);
 }
 
+/* A whole-class spread, in the by-topic view. Same rows as the leaderboards;
+   the label is a band rather than a name, so it is wider and in regular weight,
+   and the value is a bare count of students. */
+.vd-spread__caption {
+  margin: 0 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b5b6b;
+}
+
+.vd-bars__label {
+  width: 112px;
+  flex: none;
+  color: var(--vd-ink);
+  white-space: nowrap;
+}
+
+.vd-bars__count {
+  width: 20px;
+  flex: none;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .vd-alert {
   margin: 14px 0 0;
   padding: 11px 13px;
@@ -574,6 +764,14 @@
   padding-top: 4px;
   font-size: 13px;
   color: var(--vd-ink-body);
+}
+
+/* The by-topic view drops the rosters, and with them the height held open for
+   the rosters — the same three resets the 860px tier makes. */
+.vd-buckets--anonymous .vd-bucket,
+.vd-buckets--anonymous .vd-bucket__roster,
+.vd-buckets--anonymous .vd-bucket__dots {
+  min-height: 0;
 }
 
 /* ══ hover ════════════════════════════════════════════════════════════════
@@ -1007,6 +1205,15 @@ tr.vd-anchor--lit {
   visibility: hidden;
 }
 
+/* The three sanctioned exceptions, and only those: the student table while the
+   by-topic view stands in for it, the panel row once all three of its panels
+   are off, and the time-per-task card once it is off. Out of the layout and
+   still mounted — see `goneUnless`. Last in source order among the rules that
+   set a `display`, so it outranks the table's and the panel grid's own. */
+.vd-gone {
+  display: none;
+}
+
 /* Below 760px the table stops being a table and each cell prints its own field
    name from a pseudo-element. That label belongs to the cell, not to the blanked
    value inside it, so it has to be told to go too. */
@@ -1108,6 +1315,19 @@ tr.vd-anchor--lit {
 
   .vd-table .vd-th--time,
   .vd-cell--time {
+    padding-right: 14px;
+  }
+
+  /* The by-topic view's gutters come in with the student table's. */
+  .vd-topics__th--name,
+  .vd-topics__name,
+  .vd-summary__label {
+    padding-left: 14px;
+  }
+
+  .vd-topics__th--count:last-child,
+  .vd-topics__count:last-child,
+  .vd-summary__figures {
     padding-right: 14px;
   }
 }

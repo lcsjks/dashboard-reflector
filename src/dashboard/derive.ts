@@ -1,4 +1,5 @@
 import type { Student } from "../types";
+import { copy } from "../scenario";
 
 /**
  * Everything the panels display that is a fact about the roster rather than a
@@ -68,6 +69,56 @@ export function firstNameWithInitial(student: Student): string {
   const first = parts[0] ?? student.name;
   const last = parts.length > 1 ? parts[parts.length - 1] : "";
   return last ? `${first} ${last.charAt(0)}.` : first;
+}
+
+/** "Mei Lin Chen" -> "Mei". The tie-break for the alphabetical order below. */
+function firstName(student: Student): string {
+  return student.name.split(" ")[0] ?? student.name;
+}
+
+/**
+ * The roster by surname, then first name — the order stage 4's individual
+ * progress view lists the class in, because any order taken from the numbers
+ * would rank the students again.
+ *
+ * The locale is pinned rather than left to the browser: under a Danish or
+ * Norwegian locale "ø" sorts after "z", and Sørensen would move from between
+ * Salas and Weber to the end of the list on one teacher's laptop and not on
+ * another's.
+ */
+export function alphabeticalOrder(students: Student[]): Student[] {
+  return [...students].sort(
+    (a, b) =>
+      surname(a).localeCompare(surname(b), "en") ||
+      firstName(a).localeCompare(firstName(b), "en"),
+  );
+}
+
+/**
+ * A change at or under this size, either way, counts as steady. Undocumented in
+ * the product, like every other cut-point on this dashboard, and never explained
+ * in the run either.
+ */
+export const PROGRESS_STEADY_MAX = 2;
+
+export type ChangeDirection = "declined" | "steady" | "improved";
+
+/** This week's overall score against the student's own score last week. */
+export function scoreChange(student: Student): number {
+  return student.overallScore - student.previousScore;
+}
+
+export function changeDirection(student: Student): ChangeDirection {
+  const change = scoreChange(student);
+  if (Math.abs(change) <= PROGRESS_STEADY_MAX) return "steady";
+  return change > 0 ? "improved" : "declined";
+}
+
+/** 4 -> "+4", -3 -> "−3" with a real minus sign (U+2212), 0 -> "0". */
+export function formatChange(change: number): string {
+  if (change > 0) return `+${change}`;
+  if (change < 0) return `\u2212${Math.abs(change)}`;
+  return "0";
 }
 
 /**
@@ -157,9 +208,19 @@ function namedCaption(named: Student[], tail: string): string {
   return `${count} ${noun} — ${joinWithAnd(named.map(firstNameWithInitial))} — ${tail}`;
 }
 
+/** "Three students " + whatever they do, with nobody named. */
+function anonymousCaption(count: number, tail: string): string {
+  return `${numberWord(count)} ${studentNoun(count)} ${tail}`;
+}
+
+// Each caption's predicate, shared by its named and anonymous versions so the
+// two can never say different things about the same students.
+const NIGHT_TAIL = "mostly work late at night.";
+const AFTER_SCHOOL_TAIL = "do their homework right after school, in the afternoon.";
+
 /** "Three students — Felix B., Mei C. and Yara H. — mostly work late at night." */
 export function accessTimeCaption(students: Student[]): string {
-  return namedCaption(nightWorkers(students), "mostly work late at night.");
+  return namedCaption(nightWorkers(students), NIGHT_TAIL);
 }
 
 /**
@@ -167,10 +228,21 @@ export function accessTimeCaption(students: Student[]): string {
  * homework right after school, in the afternoon."
  */
 export function afterSchoolCaption(students: Student[]): string {
-  return namedCaption(
-    afterSchoolWorkers(students),
-    "do their homework right after school, in the afternoon.",
-  );
+  return namedCaption(afterSchoolWorkers(students), AFTER_SCHOOL_TAIL);
+}
+
+/**
+ * "Three students mostly work late at night." The by-topic view's version: the
+ * same students counted, none of them named. Small counts are not suppressed —
+ * "One student" is printed as it is.
+ */
+export function anonymousAccessTimeCaption(students: Student[]): string {
+  return anonymousCaption(nightWorkers(students).length, NIGHT_TAIL);
+}
+
+/** "Five students do their homework right after school, in the afternoon." */
+export function anonymousAfterSchoolCaption(students: Student[]): string {
+  return anonymousCaption(afterSchoolWorkers(students).length, AFTER_SCHOOL_TAIL);
 }
 
 /** The streak leaderboard, longest run first. */
@@ -191,6 +263,12 @@ export function countOnStreak(students: Student[], minDays: number): number {
   return students.filter((s) => s.streakDays >= minDays).length;
 }
 
+/** "11 of 16 are on 5 days or more." Both versions of the alert end on it. */
+function onStreakSentence(students: Student[]): string {
+  const onStreak = countOnStreak(students, STREAK_ALERT_MIN_DAYS);
+  return `${onStreak} of ${students.length} are on ${STREAK_ALERT_MIN_DAYS} days or more.`;
+}
+
 /**
  * "Streaks just ended for Emil B. (9 days) and Felix B. (4 days). 11 of 16 are
  * on 5 days or more."
@@ -199,11 +277,86 @@ export function streakAlert(students: Student[]): string {
   const ended = endedStreaks(students).map(
     (s) => `${firstNameWithInitial(s)} (${s.lastStreakLength} days)`,
   );
-  const onStreak = countOnStreak(students, STREAK_ALERT_MIN_DAYS);
+  return `Streaks just ended for ${joinWithAnd(ended)}. ${onStreakSentence(students)}`;
+}
+
+/**
+ * "Two streaks just ended (9 and 4 days). 11 of 16 are on 5 days or more." The
+ * by-topic view's alert: the same runs and the same count, with nobody named.
+ * It is still an intervention warning, and still governed by `streakWarning`.
+ */
+export function anonymousStreakAlert(students: Student[]): string {
+  const ended = endedStreaks(students);
+  const lengths = joinWithAnd(ended.map((s) => String(s.lastStreakLength)));
+  const noun = ended.length === 1 ? "streak" : "streaks";
   return (
-    `Streaks just ended for ${joinWithAnd(ended)}. ` +
-    `${onStreak} of ${students.length} are on ${STREAK_ALERT_MIN_DAYS} days or more.`
+    `${numberWord(ended.length)} ${noun} just ended (${lengths} days). ` +
+    onStreakSentence(students)
   );
+}
+
+/** One band of a whole-class spread: how many students fall inside it. */
+export interface SpreadBand {
+  label: string;
+  count: number;
+}
+
+/**
+ * The edges the by-topic view's streak spread is cut at. The first is the
+ * alert's own, so the bands at or above it always add up to the alert's "11 of
+ * 16"; the other two are as undocumented as every cut-point here.
+ */
+export const STREAK_SPREAD_EDGES = [STREAK_ALERT_MIN_DAYS, 10, 15] as const;
+
+/** The edges of the hints spread: [0, 2), [2, 4), [4, 6) and 6 or more. */
+export const HINT_SPREAD_EDGES = [2, 4, 6] as const;
+
+/**
+ * How many values fall in each half-open band the edges cut: below the first
+ * edge, from each edge up to the next, and at or above the last. `label` names a
+ * band from its two ends, `null` standing for an open one.
+ */
+function spread(
+  values: readonly number[],
+  edges: readonly number[],
+  label: (from: number | null, to: number | null) => string,
+): SpreadBand[] {
+  const bounds: (number | null)[] = [null, ...edges, null];
+  return bounds.slice(0, -1).map((from, i) => {
+    const to = bounds[i + 1] ?? null;
+    const count = values.filter(
+      (v) => (from === null || v >= from) && (to === null || v < to),
+    ).length;
+    return { label: label(from, to), count };
+  });
+}
+
+/**
+ * "fewer than 5 days", "5–9 days", "10–14 days", "15 days or more" — the whole
+ * class by streak length, which replaces the four-name leaderboard in the
+ * by-topic view. A streak is whole days, so a closed band ends one short of the
+ * next edge.
+ */
+export function streakSpread(students: Student[]): SpreadBand[] {
+  const { fewerThan, orMore, days } = copy.spread;
+  return spread(students.map((s) => s.streakDays), STREAK_SPREAD_EDGES, (from, to) => {
+    if (from === null) return `${fewerThan} ${to} ${days}`;
+    if (to === null) return `${from} ${days} ${orMore}`;
+    return `${from}–${to - 1} ${days}`;
+  });
+}
+
+/**
+ * "fewer than 2", "2–4", "4–6", "6 or more" — the whole class by hints per task.
+ * A rate is continuous, so a closed band is named by both of its edges.
+ */
+export function hintSpread(students: Student[]): SpreadBand[] {
+  const { fewerThan, orMore } = copy.spread;
+  return spread(students.map((s) => s.hintsPerTask), HINT_SPREAD_EDGES, (from, to) => {
+    if (from === null) return `${fewerThan} ${to}`;
+    if (to === null) return `${from} ${orMore}`;
+    return `${from}–${to}`;
+  });
 }
 
 export function classHintAverage(students: Student[]): number {
@@ -292,6 +445,51 @@ export function formatLearningTime(minutes: number): string {
  */
 export function formatLearningTimeShort(minutes: number): string {
   return `${Math.floor(minutes / 60)}:${pad2(minutes % 60)}`;
+}
+
+/** The middle value, or the mean of the two middle ones for an even count. */
+export function classMedian(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return sorted[mid] ?? 0;
+  return ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+}
+
+export interface ClassRange {
+  min: number;
+  max: number;
+}
+
+export function classRange(values: readonly number[]): ClassRange {
+  return { min: Math.min(...values), max: Math.max(...values) };
+}
+
+/** "34–91% · median 63%" — the by-topic view's class summary for completion. */
+export function completionSummary(students: Student[]): string {
+  const values = students.map((s) => s.courseCompletionPct);
+  const { min, max } = classRange(values);
+  return `${min}–${max}% · median ${Math.round(classMedian(values))}%`;
+}
+
+/**
+ * "0 h 40 m – 3 h 50 m · median 2 h 48 m". An even roster's median can land on a
+ * half minute — this one is 167.5 — and `formatLearningTime` would print that as
+ * "47.5 m", so it is rounded to whole minutes before it is formatted.
+ */
+export function learningTimeSummary(students: Student[]): string {
+  const values = students.map((s) => s.learningTimeMin);
+  const { min, max } = classRange(values);
+  const median = Math.round(classMedian(values));
+  return (
+    `${formatLearningTime(min)} – ${formatLearningTime(max)} · ` +
+    `median ${formatLearningTime(median)}`
+  );
+}
+
+/** The learning-time summary's scale: the longest week, up to the next full hour. */
+export function learningTimeScaleMax(students: Student[]): number {
+  const { max } = classRange(students.map((s) => s.learningTimeMin));
+  return Math.ceil(max / 60) * 60;
 }
 
 /** 310 -> "5 m 10 s", in the same shape as formatLearningTime. */

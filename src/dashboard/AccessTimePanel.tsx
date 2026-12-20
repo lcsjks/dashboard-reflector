@@ -2,7 +2,14 @@ import type { Student } from "../types";
 import { copy } from "../scenario";
 import { useAnchor, useSpotlight } from "./anchor";
 import { blankUnless, useDisplaySettings } from "./settings";
-import { accessTimeCaption, afterSchoolCaption, binLabel, classActivityByBin } from "./derive";
+import {
+  accessTimeCaption,
+  afterSchoolCaption,
+  anonymousAccessTimeCaption,
+  anonymousAfterSchoolCaption,
+  binLabel,
+  classActivityByBin,
+} from "./derive";
 
 interface AccessTimePanelProps {
   students: Student[];
@@ -38,7 +45,7 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
   useAnchor("caption:after-school");
   useAnchor("caption:night");
   const spotlight = useSpotlight();
-  const { showAccessTime, nightColors } = useDisplaySettings();
+  const { view, showAccessTime, nightColors } = useDisplaySettings();
 
   // Combine both caption anchors into one element
   const afterSchoolId = "caption:after-school";
@@ -53,6 +60,11 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
   // Both captions are the highlight in prose — they name which students the
   // colour is about. They go when it goes.
   const captions = blankUnless(nightColors);
+
+  // The by-topic view names nobody, so the captions count the same students
+  // instead. Each box holds only its own sentence: the anonymous one is shorter,
+  // and keeping the named version's height would be a box with a hole in it.
+  const anonymous = view === "topics";
 
   const peak = Math.max(...bins, 1);
 
@@ -103,13 +115,13 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
           data-anchor={afterSchoolId}
           className={`vd-caption vd-caption--after-school ${anchorClassName} ${captions}`}
         >
-          {afterSchoolCaption(students)}
+          {anonymous ? anonymousAfterSchoolCaption(students) : afterSchoolCaption(students)}
         </p>
         <p
           data-anchor={nightId}
           className={`vd-alert ${captions}`}
         >
-          {accessTimeCaption(students)}
+          {anonymous ? anonymousAccessTimeCaption(students) : accessTimeCaption(students)}
         </p>
       </div>
     </section>

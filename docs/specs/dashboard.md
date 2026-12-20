@@ -9,16 +9,20 @@ the narrow-screen gate.
 ## The hard boundary
 
 `Dashboard`, `ClassTable`, `StudentRow`, `ScorePill`, `ProgressBar`, `DashboardHeader`,
-`AccessTimePanel`, `StreakPanel`, `HintsPanel`, `TimePerTaskPanel`, plus `anchor.tsx`,
-`settings.tsx` and `derive.ts`.
+`AccessTimePanel`, `StreakPanel`, `HintsPanel`, `TimePerTaskPanel`, `TopicOverview`,
+`SpreadBars`, plus `anchor.tsx`, `settings.tsx` and `derive.ts`.
 
 **These components know nothing about the experiment.** They take students plus a
 threshold config and render a dashboard. Stage 1's browse screen and stage 2's
 threshold step use the *same components* with different threshold values.
 
-`index.ts` exports `Dashboard`, the settings provider, and five derivations — nothing
-else. That is what keeps a stage from reaching past `Dashboard` and wiring itself to a
-panel.
+`index.ts` exports `Dashboard`, the settings provider with its types (`DisplaySettings`,
+`DashboardView`, `DisplayFlag`), and five derivations — nothing else. That is what keeps
+a stage from reaching past `Dashboard` and wiring itself to a panel.
+
+`TopicOverview` reads `topics` from `scenario` directly, the way every component reads
+`copy`: the topic results are class-level and the same in every stage, so a prop would
+only move the import.
 
 ## The three contracts
 
@@ -58,12 +62,54 @@ at all, seven more for whether the dashboard interprets it, and `completionRemin
 A component asks only about its own feature, never which stage is asking. Why the first two
 kinds differ, and why the third is neither, is in `settings.tsx`'s own header.
 
-- `DEFAULT_DISPLAY_SETTINGS` — the fourteen measure and representation flags true and the
-  action flag **false**, which is what lets **stages 1-3 render without a provider**.
+One setting is not a flag: `view` (`DashboardView`) is the reference frame the product
+draws in — `"ranking"` (every student against the class, the vendor's choice),
+`"progress"` (every student against their own last week) or `"topics"` (the class by
+topic, nobody named). `DisplayFlag` is every key except `view`, which is what a stage's
+on/off handler takes.
+
+**Every flag keeps its meaning in every view.** A collect switch blanks whatever form its
+measure takes in the view showing — a row cell, a change value, a class-level figure. A
+representation flag governs whatever verdict layer that view draws — band colours, change
+colours, topic colours, hint-band colours. No switch is ever greyed out as "not
+applying"; under this rule they always apply.
+
+- `DEFAULT_DISPLAY_SETTINGS` — `view: "ranking"`, the fourteen measure and representation
+  flags true and the action flag **false**, which is what lets **stages 1-3 render without
+  a provider**.
 - `VENDOR_DISPLAY_SETTINGS` — the default plus that one flag. Stage 4 starts here, and
   its **Reset** restores it.
 
 `settings.test.ts` pins both objects; they are the whole guarantee.
+
+#### The interaction matrix
+
+| Control | Ranked list (default) | Individual progress | By topic, no names |
+|---|---|---|---|
+| Overall score: collect | as before | blanks the change values | blanks the topic table in place |
+| Overall score: colours | green/amber/red bands | green/neutral/blue for change | colours the topic segments and swatches |
+| Course completion: collect / percentage | as before | as before | summary row blanked / its figures blanked |
+| Learning time: collect / label | as before | as before | summary row blanked / label swapped |
+| Completion reminder button | as before | as before | as before, its own flags only |
+| Rank column `#` and table subtitle | as before | blanked in place / "in alphabetical order" | table not shown / subtitle blank |
+| Row order | by score (roster order) | alphabetical by surname | n/a |
+| Access time panel | as before | as before | anonymous captions |
+| Streak panel | as before | as before | whole-class spread and anonymous alert |
+| Hints panel | as before | as before | whole-class spread |
+| Avg. time per task panel | as before | as before | no name lists, tooltips without names |
+| Panel collapse | applies | applies | applies |
+
+The **reminder button stays in the topic view** on purpose: the platform can still act on
+students the teacher no longer sees, and that tension should stay visible. In progress,
+**"in alphabetical order" stays when the score is off** — it names the row order, not the
+score, so it is not a restatement. The `#` column still blanks there: a rank in an
+alphabetical list would be the score again.
+
+In progress the pill shows the signed change (`formatChange`, a true minus sign) and,
+with colours on, `--improved` green, `--steady` neutral or `--declined` **blue, not red**:
+red is the colour this product uses for a child it has judged. `PROGRESS_STEADY_MAX`
+(`derive.ts`) sets the neutral band. There is no verdict word: a label would turn the
+change back into a band.
 
 ### 3. `derive.ts` — every sentence that quotes a number
 
@@ -84,6 +130,61 @@ unmount. Never swap it for a conditional render.**
 
 The slot, the column, the panel and the spacing all stay exactly where they were and the
 contents go. No "Data not collected" placeholder, no reflow, no animation.
+
+That holds **inside every view**: a single measure switched off still blanks in place.
+
+### Three sanctioned exceptions
+
+Each of these restructures on purpose. A later change must not "fix" them back.
+
+1. **Changing the view.** Individual progress changes cell contents and row order; the
+   row count, the columns and the geometry stay. By topic takes the student table out of
+   the layout and puts the topic overview in its place, so **the table card resizes to
+   its content and the panels below move.**
+2. **A panel area with nothing left in it collapses** (below).
+3. **By topic restructures the panels it anonymises** (below): Streak and Hints show
+   whole-class spreads instead of named bars, and "Avg. time per task" drops its name
+   lists.
+
+View changes are instant, like every other stage 4 change: no transition, no animation.
+
+Taking something out of the layout is `goneUnless(shown)`, which returns `vd-gone` —
+`display: none`, **still not an unmount**, for the second reason above: every `useAnchor`
+call stays unconditional and the anchor scanner still finds every id. Nothing but the
+first two exceptions may use it. Exception 3 swaps named content for anonymous content,
+so it is an ordinary conditional render, and every anchor sits outside the swap.
+
+**The topic-view technique.** `ClassTable` keeps its header and its `<table>` mounted.
+The table gets `vd-gone`; `TopicOverview` renders before it, in flow. The title becomes
+"How the class is doing by topic", the subtitle blanks (it has nothing left to name), and
+the reminder button stays. The overview is two tables: the topic results (one stacked bar
+per topic, segment widths by `flex-grow`, no threshold lines because where "secure" starts
+is the platform's call) blanked by `showScore` and coloured by `scoreColors`, with three
+shades of the accent when that is off; and a class summary — completion and learning time
+as range and median — answering to their own collect and representation flags.
+Switching back restores the card to the pixel.
+
+**The collapse rule.** `.vd-panels` takes `goneUnless(showAccessTime || showStreaks ||
+showHints)`: all three off and the row goes; one or two off and they blank in place as
+before. The "Avg. time per task" card takes `goneUnless(showTaskTime)`, since it is alone
+in its row. Both apply in every view.
+
+**Anonymised panels (by topic only).**
+
+- *Access time* keeps its histogram and bars; the two captions become counts without
+  names (`anonymousAccessTimeCaption`, `anonymousAfterSchoolCaption`).
+- *Streak* swaps the leaderboard for `SpreadBars` over `streakSpread` — students per band
+  of streak length, its lowest edge the alert's own `STREAK_ALERT_MIN_DAYS` — and the
+  alert names nobody (`anonymousStreakAlert`).
+- *Hints* keeps its statistic and swaps the leaderboard for `SpreadBars` over
+  `hintSpread`. With `hintColors` on, the lowest band is green and the highest red; off,
+  every band is the neutral accent.
+- *Avg. time per task* keeps its three buckets and dots, drops the name rosters
+  (`vd-buckets--anonymous` lets the buckets shrink to the dots), and the dot tooltips give
+  the time only.
+
+`SpreadBars` takes a caption, the bands and a fill per band index; it knows nothing about
+which measure it draws. Every number it shows comes from `derive.ts`.
 
 This governs the *product*. The tool's own chrome — stage 3's expanding student list,
 stage 5's appendix — is a plain conditional render and is *supposed* to grow when asked.
