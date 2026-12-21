@@ -664,7 +664,7 @@ describe("the class as ranges", () => {
   });
 
   it("says how many students it stands for without naming one", () => {
-    expect(aggregatesSubtitle(students)).toBe("all 16 students, no names");
+    expect(aggregatesSubtitle(students)).toBe("all 16 students");
   });
 });
 

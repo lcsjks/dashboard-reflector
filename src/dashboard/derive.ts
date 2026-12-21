@@ -533,7 +533,7 @@ export function formatLearningTimeShort(minutes: number): string {
   return `${Math.floor(minutes / 60)}:${pad2(minutes % 60)}`;
 }
 
-/** "all 16 students, no names". What the class card says it holds without its list. */
+/** "all 16 students". What the class card says it holds without its list. */
 export function aggregatesSubtitle(students: Student[]): string {
   return `all ${students.length} ${copy.table.subtitleAggregates}`;
 }
