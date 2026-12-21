@@ -18,6 +18,7 @@ interface Stage2CaseResolutionProps {
   session: Session;
   onChoose: (comparisonId: string, studentId: string) => void;
   onContinue: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -33,6 +34,7 @@ export function Stage2CaseResolution({
   session,
   onChoose,
   onContinue,
+  onBack,
 }: Stage2CaseResolutionProps) {
   // The slider mutates only while its own step is showing. A teacher who drags
   // green to 90 must not then meet pair 2 with Salas rendered green — the two
@@ -61,6 +63,7 @@ export function Stage2CaseResolution({
           invitation={step.invitation}
           continueLabel={copy.stage2.continueLabel}
           onContinue={onContinue}
+          onBack={onBack}
         />
       </main>
     );
@@ -130,6 +133,7 @@ export function Stage2CaseResolution({
       onContinue={onContinue}
       continueLabel={copy.stage2.continueLabel}
       continueDisabled={continueDisabled}
+      onBack={onBack}
     >
       {body}
     </StepShell>

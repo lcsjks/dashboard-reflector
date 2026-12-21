@@ -78,9 +78,10 @@
  * Ungated, so it replays on the remount "Back to Start" causes — the same rule
  * the class-overview reveal follows one screen later, arrived at from the other
  * direction. There is nothing here to gate: this is CSS on a card that mounts
- * once per run, and the reveal is keyed on a subStep that only moves forward.
- * A restart is a fresh run, and both of stage 1's entrances open it the way the
- * first one did.
+ * once per run, and the reveal is keyed on a subStep that browser Back can
+ * move in either direction — coming back to the browse screen replays it, which
+ * is accepted. A restart is a fresh run, and both of stage 1's entrances open
+ * it the way the first one did.
  */
 /* The shell, overridden to the wordmark's box: the panel is as wide as the
    longest line of type in it and no wider. Everything that makes it glass —
@@ -153,6 +154,20 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #8a8698;
+}
+
+/* When the card carries a B3e back button, the button and the kicker sit in a
+   row. The kicker's bottom margin moves to the row so the spacing below stays
+   the same whether or not the button is there. */
+.intro-card__kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.intro-card__kicker-row .intro-card__kicker {
+  margin: 0;
 }
 
 /* Matching `.rec-action__title` — the heading on the recommendation card, which

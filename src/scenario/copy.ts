@@ -22,6 +22,15 @@ export const copy = {
   className: "Algebra II · Period 4",
 
   /**
+   * The B3e back button, on the panels that carry one. It calls
+   * `history.back()` and nothing else, so the panel button and the browser's
+   * own Back button share one mechanism and can never disagree.
+   */
+  back: {
+    label: "Back to previous step",
+  },
+
+  /**
    * The narrow-screen stop. Not part of the run — it is the notice that the run
    * is unavailable — but it is teacher-facing prose, so it lives here with the
    * rest of it. Neither remedy is certain: turning the device sideways clears the
@@ -438,7 +447,7 @@ export const copy = {
     subtitleAlphabetical: "in alphabetical order",
     /** The card with no list in it. `dashboard/derive.ts` puts "all 16" in front. */
     titleAggregates: "How the class is doing",
-    subtitleAggregates: "students, no names",
+    subtitleAggregates: "students",
     columns: {
       rank: "#",
       student: "Student",

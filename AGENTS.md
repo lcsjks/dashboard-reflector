@@ -24,7 +24,7 @@ Stages 1-3 argue that the dashboard is an argument. Stage 4 hands over the desig
 |---|---|
 | `npm run dev` | Vite dev server |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | `vitest run` — 151 tests across 7 files |
+| `npm test` | `vitest run` — 157 tests across 8 files |
 | `npm run build` | typecheck, then build the single-file artifact |
 
 There is no linter configured. Do not invoke one.
@@ -117,7 +117,8 @@ moves with it.** → `docs/specs/dashboard.md`
 
 ### No backend
 No network calls. No persistence across page loads. `Session` lives in React state only —
-a refresh loses the run.
+a refresh loses the run. Browser history entries mirror `stage` and `subStep` only, so
+browser Back and Forward move one step at a time; nothing is restored on reload.
 
 **Stage-local state stays stage-local.** The threshold slider, stage 3's accept/reject and
 stage 4's display settings are `useState` inside their stage, never `Session`. Nothing
@@ -156,7 +157,7 @@ touching the roster or the copy. Two bind everywhere, including in `stages/`:
 Before claiming any work is complete:
 
 1. `npm run typecheck` — must be clean.
-2. `npm test` — must be **151 passing across 7 files**.
+2. `npm test` — must be **157 passing across 8 files**.
 3. Name which suites cover what you touched. Several tests read source and stylesheets
    **from disk** (`script.test.ts`, `reveal.test.ts`, `narrow-screen.test.ts`), so a rename
    in `dashboard/` can fail a test in `stages/`.

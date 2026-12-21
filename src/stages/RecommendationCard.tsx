@@ -9,6 +9,7 @@ import {
 import type { Student, Thresholds } from "../types";
 import { copy } from "../scenario";
 import type { Decision } from "./script";
+import { BackButton } from "./BackButton";
 import "./intro-card.css";
 import "./recommendation.css";
 
@@ -16,6 +17,7 @@ interface RecommendationCardProps {
   students: Student[];
   thresholds: Thresholds;
   onDecide: (decision: Decision, notifyParents: boolean) => void;
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -50,6 +52,7 @@ export function RecommendationCard({
   students,
   thresholds,
   onDecide,
+  onBack,
 }: RecommendationCardProps) {
   const [listOpen, setListOpen] = useState(false);
   const [notifyParents, setNotifyParents] = useState(false);
@@ -63,7 +66,14 @@ export function RecommendationCard({
 
       <div className="intro-scene">
         <div className="intro-card rec-card">
-          <p className="intro-card__kicker">{text.kicker}</p>
+          {onBack ? (
+            <div className="intro-card__kicker-row">
+              <BackButton onBack={onBack} />
+              <p className="intro-card__kicker">{text.kicker}</p>
+            </div>
+          ) : (
+            <p className="intro-card__kicker">{text.kicker}</p>
+          )}
           <p className="intro-card__invitation">{text.lead}</p>
 
           <div className="rec-action">

@@ -12,6 +12,7 @@ import {
   sinkOriginY,
 } from "./collapse";
 import { prefersReducedMotion } from "./motion";
+import { BackButton } from "./BackButton";
 import { ResourcesPanel } from "./ResourcesPanel";
 import "./stage.css";
 import "./reflection.css";
@@ -19,6 +20,8 @@ import "./reflection.css";
 interface Stage5ReflectionProps {
   /** Resets the session and returns to stage 1. */
   onRestart: () => void;
+  /** B3e: one step back, to stage 4's controls. */
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -34,7 +37,7 @@ interface Stage5ReflectionProps {
  * half of one movement, played here because the two stages are never mounted
  * together. See `collapse.ts`.
  */
-export function Stage5Reflection({ onRestart }: Stage5ReflectionProps) {
+export function Stage5Reflection({ onRestart, onBack }: Stage5ReflectionProps) {
   /**
    * Local, like the threshold slider and stage 4's settings. Nothing
    * downstream reads it — there is no downstream — and nothing records that
@@ -125,7 +128,14 @@ export function Stage5Reflection({ onRestart }: Stage5ReflectionProps) {
     <main className="stage">
       <div className="reflection" ref={cardRef}>
         <header className="reflection__header">
-          <p className="reflection__kicker">{copy.stage5.kicker}</p>
+          {onBack ? (
+            <div className="reflection__kicker-row">
+              <BackButton onBack={onBack} />
+              <p className="reflection__kicker">{copy.stage5.kicker}</p>
+            </div>
+          ) : (
+            <p className="reflection__kicker">{copy.stage5.kicker}</p>
+          )}
           <p className="reflection__lede">{copy.stage5.invitation}</p>
         </header>
 

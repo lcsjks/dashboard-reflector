@@ -19,6 +19,7 @@ interface StepShellProps {
   continueLabel: string;
   onContinue: () => void;
   continueDisabled?: boolean;
+  onBack?: (() => void) | undefined;
   children: ReactNode;
 }
 
@@ -41,6 +42,7 @@ export function StepShell({
   continueLabel,
   onContinue,
   continueDisabled = false,
+  onBack,
   children,
 }: StepShellProps) {
   return (
@@ -54,6 +56,7 @@ export function StepShell({
         onContinue={onContinue}
         continueLabel={continueLabel}
         continueDisabled={continueDisabled}
+        onBack={onBack}
       >
         {children}
       </StepCard>

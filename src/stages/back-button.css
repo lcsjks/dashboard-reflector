@@ -1,0 +1,54 @@
+/* The B3e back button: a small round chevron that calls history.back().
+
+   Hit area 44x44, transparent; the visible circle is 24x24 inside it. Negative
+   margins keep the button from adding height to the rows it sits in — the left
+   margin lines the circle up with the card's text edge. */
+
+.back-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -14px -4px -14px -10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.back-button__circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d6d2e4;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--tool-accent);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.back-button:hover .back-button__circle {
+  border-color: #b9b3d6;
+  background: #f6f5fc;
+}
+
+/* No outline on the 44px button itself; the ring sits on the circle. */
+.back-button:focus-visible {
+  outline: none;
+}
+
+.back-button:focus-visible .back-button__circle {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Inside a card's grab strip the cursor stays pointer, not grab. */
+.step-card__handle .back-button {
+  cursor: pointer;
+}

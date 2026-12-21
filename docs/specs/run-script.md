@@ -181,8 +181,9 @@ text cannot be zeroed in CSS. The browse screen deliberately carries no pre-stag
 there frame 0 comes from `fill: "backwards"` on the animations themselves, and a class that
 had to come off at play time would fight them for `transform`.
 
-**Once per run, not once per page.** Keyed on `session.subStep`, which in stage 1 only moves
-forward. A page-scoped guard was tried and reverted: it left every second pass through the
+**Once per run, not once per page.** Keyed on `session.subStep`, which browser Back can move
+in either direction — coming back to the browse screen replays the reveal, and that is
+accepted. A page-scoped guard was tried and reverted: it left every second pass through the
 tool without its opening argument.
 
 `reveal.ts` reads the rendered DOM from `stages/`, and `dashboard/` knows nothing about it.
@@ -250,3 +251,27 @@ deliberate — the panel is switched at the moment it is wholly covered.
 Under `prefers-reduced-motion` (`motion.ts`, which also holds the run's one easing curve)
 the exit advances immediately and the entry does not play; nothing about the run's sequence
 depends on either.
+
+## Going back
+
+Browser Back and Forward move one step at a time through the run. Every `advance` that
+changes the position pushes exactly one history entry carrying `{ stage, subStep }`; the
+entries are state-only — no URL change, and nothing is restored on reload. A reload starts
+a fresh run on the welcome screen, and entries left over from before the reload are skipped
+by the `popstate` listener rather than putting the run on a step it never visited.
+
+Back is always `history.back()` and never a second way to change the session. The B3e
+button on selected panels calls the same function, so the panel button and the browser's
+own button share one mechanism and can never disagree.
+
+The visible B3e button appears on the screens that have a predecessor worth returning to:
+stage 2's intro and steps, stage 3's recommendation, steps and contained steps, stage 4's
+intro, and stage 5. It does not appear on stage 1's screens (there is little to go back to,
+and going back there would replay the opening reveal), on stage 1's browse screen, or on
+stage 4's controls (which have no card header, and whose Finish already lives in two
+places). Every screen that shows the button has a predecessor in the run, so `history.back()`
+always lands on a step of the Reflector.
+
+A pending stage transition is cancelled when the session moves backwards: stage 4 clears
+its fold handoff timer and resets `collapsing` when `subStep` changes, so browser Back
+during the fold lands on stage 4's intro and stays there.

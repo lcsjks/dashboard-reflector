@@ -4,6 +4,7 @@ import { Dashboard } from "../dashboard";
 import type { Student, Thresholds } from "../types";
 import type { StepScene } from "./steps";
 import { EASE, ENTER_MS, prefersReducedMotion } from "./motion";
+import { BackButton } from "./BackButton";
 import "./step-card.css";
 
 /** Card width, and the gutter it keeps from its anchor. Mirrored in step-card.css. */
@@ -96,6 +97,8 @@ interface StepCardProps extends StepScene {
   onContinue: () => void;
   continueLabel: string;
   continueDisabled?: boolean;
+  /** When given, the B3e back button renders in the header strip. */
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -139,6 +142,7 @@ export function StepCard({
   onContinue,
   continueLabel,
   continueDisabled = false,
+  onBack,
 }: StepCardProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -512,6 +516,14 @@ export function StepCard({
           onPointerCancel={endDrag}
           onDoubleClick={() => setOffset(AT_ANCHOR)}
         >
+          {onBack && (
+            <span
+              onPointerDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+            >
+              <BackButton onBack={onBack} />
+            </span>
+          )}
           {progress && <p className="step-card__progress">{progress}</p>}
           <span className="step-card__grip" aria-hidden="true" />
         </div>

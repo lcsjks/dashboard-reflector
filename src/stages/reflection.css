@@ -62,6 +62,14 @@
   color: var(--tool-accent);
 }
 
+/* When stage 5 carries a B3e back button, the button and the kicker sit in a
+   row as the header's first child. The header's own column gap is unchanged. */
+.reflection__kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 /* The one piece of display type in the run. `max-width` is in ch rather than px
    so the measure holds as the size scales, and `text-wrap: balance` keeps the
    three lines from ending on a widow. */

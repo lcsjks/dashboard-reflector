@@ -13,6 +13,7 @@ interface Stage3ClassLevelProps {
   students: Student[];
   session: Session;
   onContinue: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -32,7 +33,7 @@ interface Stage3ClassLevelProps {
  * order is identical on all five sub-steps and advancing off the recommendation
  * cannot silently discard the answer.
  */
-export function Stage3ClassLevel({ students, session, onContinue }: Stage3ClassLevelProps) {
+export function Stage3ClassLevel({ students, session, onContinue, onBack }: Stage3ClassLevelProps) {
   const [decision, setDecision] = useState<Decision | null>(null);
   const [notifyParents, setNotifyParents] = useState(false);
 
@@ -59,6 +60,7 @@ export function Stage3ClassLevel({ students, session, onContinue }: Stage3ClassL
             setNotifyParents(parents);
             onContinue();
           }}
+          onBack={onBack}
         />
       </main>
     );
@@ -86,6 +88,7 @@ export function Stage3ClassLevel({ students, session, onContinue }: Stage3ClassL
         progress={progressLabel(STAGE3_STEPS, session.subStep)}
         continueLabel={copy.stage3.continueLabel}
         onContinue={onContinue}
+        onBack={onBack}
       />
     );
   }
@@ -107,6 +110,7 @@ export function Stage3ClassLevel({ students, session, onContinue }: Stage3ClassL
       onContinue={onContinue}
       // The debrief hands off to one named step and says so on its own button.
       continueLabel={step.kind === "debrief" ? step.continueLabel : copy.stage3.continueLabel}
+      onBack={onBack}
     >
       {body}
     </StepShell>

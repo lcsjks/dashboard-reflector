@@ -4,6 +4,7 @@ import { defaultThresholds } from "../scenario";
 import type { Student } from "../types";
 import type { Step } from "./script";
 import { EASE, ENTER_MS, prefersReducedMotion } from "./motion";
+import { BackButton } from "./BackButton";
 import "./contained.css";
 
 /**
@@ -65,6 +66,7 @@ interface ContainedShellProps {
   progress: string | null;
   continueLabel: string;
   onContinue: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 export function ContainedShell({
@@ -73,6 +75,7 @@ export function ContainedShell({
   progress,
   continueLabel,
   onContinue,
+  onBack,
 }: ContainedShellProps) {
   const slotRef = useRef<HTMLDivElement>(null);
   const objectRef = useRef<HTMLDivElement>(null);
@@ -195,7 +198,14 @@ export function ContainedShell({
     <main className="stage stage--contained">
       <div className="contained">
         <div className="contained__text" ref={textRef}>
-          {progress && <p className="contained__kicker">{progress}</p>}
+          {onBack && progress ? (
+            <div className="contained__kicker-row">
+              <BackButton onBack={onBack} />
+              <p className="contained__kicker">{progress}</p>
+            </div>
+          ) : (
+            progress && <p className="contained__kicker">{progress}</p>
+          )}
           <h2 className="contained__title">{step.title}</h2>
 
           {step.body.map((line, i) => (

@@ -41,6 +41,7 @@ interface Stage4RedesignProps {
   thresholds: Thresholds;
   session: Session;
   onContinue: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -97,6 +98,7 @@ export function Stage4Redesign({
   thresholds,
   session,
   onContinue,
+  onBack,
 }: Stage4RedesignProps) {
   const [settings, setSettings] = useState<DisplaySettings>(VENDOR_DISPLAY_SETTINGS);
   const [collapsing, setCollapsing] = useState(false);
@@ -128,6 +130,17 @@ export function Stage4Redesign({
   const reset = () => setSettings(VENDOR_DISPLAY_SETTINGS);
 
   useEffect(() => () => window.clearTimeout(handoff.current), []);
+
+  /**
+   * Going back mid-fold: when the subStep changes, clear any pending handoff
+   * and reset `collapsing`, so browser Back during the fold lands on the intro
+   * and stays there rather than being pushed forward again by a timer that
+   * should have been cancelled.
+   */
+  useEffect(() => {
+    window.clearTimeout(handoff.current);
+    setCollapsing(false);
+  }, [session.subStep]);
 
   /**
    * Which of the two layouts the stage is in, measured rather than asked.
@@ -347,6 +360,7 @@ export function Stage4Redesign({
           invitation={copy.stage4.invitation}
           continueLabel={copy.stage4.continueLabel}
           onContinue={onContinue}
+          onBack={onBack}
         />
       </main>
     );

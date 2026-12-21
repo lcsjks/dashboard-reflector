@@ -1,5 +1,6 @@
 import { Dashboard } from "../dashboard";
 import type { Student, Thresholds } from "../types";
+import { BackButton } from "./BackButton";
 import "./intro-card.css";
 
 interface IntroCardProps {
@@ -37,6 +38,8 @@ interface IntroCardProps {
   invitation: string | readonly string[];
   continueLabel: string;
   onContinue: () => void;
+  /** When given, the B3e back button renders beside the kicker. */
+  onBack?: (() => void) | undefined;
 }
 
 /**
@@ -55,6 +58,7 @@ export function IntroCard({
   invitation,
   continueLabel,
   onContinue,
+  onBack,
 }: IntroCardProps) {
   const dashboard = backdrop === "dashboard" && students && thresholds;
 
@@ -64,7 +68,14 @@ export function IntroCard({
 
       <div className={`intro-scene${dashboard ? "" : " intro-scene--bare"}`}>
         <div className={`intro-card${arrive ? " intro-card--arrive" : ""}`}>
-          <p className="intro-card__kicker">{kicker}</p>
+          {onBack ? (
+            <div className="intro-card__kicker-row">
+              <BackButton onBack={onBack} />
+              <p className="intro-card__kicker">{kicker}</p>
+            </div>
+          ) : (
+            <p className="intro-card__kicker">{kicker}</p>
+          )}
           {title && <h2 className="intro-card__title">{title}</h2>}
           {(typeof invitation === "string" ? [invitation] : invitation).map((line, i) => (
             <p key={i} className="intro-card__invitation">

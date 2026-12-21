@@ -263,11 +263,12 @@ export function Stage1ClassOverview({
     return zeroNumbers(root);
   }, [session.subStep, preStage]);
 
-  // Nothing has to remember that this has run. Stage 1's subStep only ever moves
-  // forward, so keying the effect on it plays the reveal exactly once per run —
-  // and a restart is a fresh run, which opens on the same empty frame the first
-  // one did. A page-scoped flag was tried here and reverted: it left every
-  // second pass through the tool without its opening argument.
+  // Keyed on `session.subStep`, so the reveal plays each time the browse screen
+  // is reached — including when browser Back returns to it, which replays the
+  // opening reveal. That replay is accepted: the alternative, a page-scoped
+  // guard, was tried and reverted because it left every second pass through the
+  // tool without its opening argument. A restart is a fresh run and opens on
+  // the same empty frame the first one did.
   useLayoutEffect(() => {
     if (session.subStep !== 2 || prefersReducedMotion()) return;
     const root = mainRef.current;
