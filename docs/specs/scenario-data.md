@@ -35,28 +35,36 @@ away from "next test" — and the guard is what keeps the two apart.
 **Every sentence that quotes a number or a set of names is assembled in
 `dashboard/derive.ts` from the roster** — the two access-time captions, the streak
 alert, the class hint average, the bucket rosters, and the seven students stage 3's
-recommendation selects. Stage 4's other views add their own: the anonymous captions and
-streak alert, the two spreads, the completion and learning-time summaries, and the signed
-change. `copy.ts` holds only the fixed fragments.
+recommendation selects. Stage 4 adds its own: the anonymous captions and streak alert, the
+two spreads, the two two-week comparisons, the earlier hint average, the signed change, and
+every figure on the range bars.
+`copy.ts` holds only the fixed fragments.
 
 That is what makes it impossible to edit a student and leave the prose contradicting
 them. `scenario.test.ts` pins the exact strings `accessTimeCaption`, `streakAlert` and
-their anonymous twins produce, and both summaries. **A rescore must move the roster and
-the sentences together or not at all.**
+their anonymous twins produce. **A rescore must move the roster and the sentences together
+or not at all.**
 
-### Stage 4's other views
+### Stage 4's individual progress view, anonymous panels and range bars
 
-- **`Student.previousScore`** — last week's overall score, a whole number, authored for
+- **`Student.previousScore`** — the overall score two weeks earlier, a whole number, authored for
   the individual progress view only. The change is `overallScore − previousScore`;
   `PROGRESS_STEADY_MAX` (2) in `derive.ts` decides which changes read as steady.
-- **`scenario/topics.ts`** — five `TopicResult`s, each counting how many of the class are
-  secure, developing or not yet there on that topic. They are **class counts by
-  construction**: nothing maps a student to a topic, so the by-topic view cannot name
-  anyone however it is drawn. Display names are in `copy.topics.names`.
-- **The spreads** — `streakSpread` and `hintSpread` sort the whole class into four
-  half-open bands each (`STREAK_SPREAD_EDGES` 5/10/15, `HINT_SPREAD_EDGES` 2/4/6). The
-  streak edges start at `STREAK_ALERT_MIN_DAYS`, so the bands from 5 up add to the
+- **`Student.previousHintsPerTask`** — hints per task two weeks earlier, to one decimal, authored
+  for the same view. `hintChange` rounds the difference to one decimal *before*
+  `HINT_STEADY_MAX` (0.3) decides which changes read as "about the same": in binary
+  1.5 − 1.2 is a hair over 0.3.
+- **The streak status** needs no data of its own. `streakWindowStatus` reads `streakDays`: 0 is
+  a run that ended, up to `STREAK_WINDOW_DAYS` (14) one that started within the two weeks, and
+  anything longer one that began before them and was kept going.
+- **The spreads** are for panels with names off. `streakSpread` and `hintSpread` sort the
+  whole class into four half-open bands each (`STREAK_SPREAD_EDGES` 5/10/15,
+  `HINT_SPREAD_EDGES` 2/4/6). The streak edges start at `STREAK_ALERT_MIN_DAYS`, so the bands from 5 up add to the
   alert's own "11 of 16" and the panel cannot disagree with its warning.
+- **`topics.ts`** — the class's overall score on five topics, as lowest, quartiles, median and
+  highest, for the By topic bars. **Authored, class level only**: no student has a topic score
+  and nothing maps a student to a topic, so the bars cannot identify anyone by construction. Do
+  not derive them from the roster or link the two. The names are in `copy.topics.names`, by id.
 
 ## `grading/`
 
@@ -104,7 +112,7 @@ Pinned by `scenario.test.ts`. Change a student and run the suite.
   directions (some of the seven are amber; a red student is left off).
 - Stage 5's appendix carries exactly two Explore links and six Read references, every
   `href` https with a path, every reference cited, all six resolving through `doi.org`.
-- Every `previousScore` is a whole number and every week's change lies in −10..+12.
+- Every `previousScore` is a whole number and every change lies in −10..+12.
   With the steady margin at ±2 the class splits **6 improved / 6 steady / 4 declined**.
 - **A red student is among the three largest improvers** (Adeyemi +11, Haddad +9) and
   **a green student is slipping** by more than the steady margin (Kim −6, Weber −4,
@@ -112,9 +120,27 @@ Pinned by `scenario.test.ts`. Change a student and run the suite.
   problem. The run never narrates it — stage 4 has no script.
 - Alphabetical order is by surname with the locale pinned to `"en"`, so Sørensen sorts
   after Salas on every machine rather than last under a Danish or Norwegian locale.
-- Every topic row sums to the class (16), every topic has a display name, and at least
-  one topic has six or more students at "not yet" (Logarithms, 7): **a need the whole
-  class shares**, which no per-student row can show.
+- **By change** the class runs Adeyemi +11, Haddad +9, Chen +7, Novak +5, Sørensen +4,
+  Lindqvist +3, Marchetti +2, Petrov +1, Duarte 0, Salas −1, Braun −2, Raman −2, Okafor −3,
+  Weber −4, Bauer −5, Kim −6. Braun and Raman are the one tie, and go by surname.
+- Every `previousHintsPerTask` is positive with at most one decimal, the class hint average two
+  weeks ago is 3.1, and the class splits **4 fewer / 7 about the same / 5 more**.
+- **At least two of the three largest score improvers use more hints than two weeks ago**
+  (Haddad +1.8, Chen +0.5). The vendor's colours paint them blue, the colour of decline.
+  That is the exhibit in the progress view's hints panel.
+- The streak status splits **3 kept / 11 started / 2 ended**, and the ended two are
+  exactly the students the streak alert names.
+- The range bars' statistics (`classStats`), quartiles taken as the medians of the two halves:
+
+  | Measure | min | q1 | median | q3 | max | Printed |
+  |---|---|---|---|---|---|---|
+  | Overall score | 46 | 59.5 | 69.5 | 80.5 | 94 | 46 · 70 · 94 |
+  | Change over two weeks | −6 | −2.5 | +0.5 | +4.5 | +11 | −6 · +0.5 · +11 |
+  | Course completion | 34 | 50 | 63 | 74.5 | 91 | 34% · 63% · 91% |
+  | Learning time (min) | 40 | 127.5 | 167.5 | 185 | 230 | 0 h 40 m · 2 h 48 m · 3 h 50 m |
+
+- Every topic's five figures are in order within 0–100, every topic id has a name in the copy,
+  and Logarithms has the lowest median and Systems of equations the highest.
 - Both spreads account for all 16 students.
 
 ## Key pedagogical signals — do not break

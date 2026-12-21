@@ -45,7 +45,7 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
   useAnchor("caption:after-school");
   useAnchor("caption:night");
   const spotlight = useSpotlight();
-  const { view, showAccessTime, nightColors } = useDisplaySettings();
+  const { accessTimeNames, showAccessTime, nightColors } = useDisplaySettings();
 
   // Combine both caption anchors into one element
   const afterSchoolId = "caption:after-school";
@@ -61,10 +61,9 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
   // colour is about. They go when it goes.
   const captions = blankUnless(nightColors);
 
-  // The by-topic view names nobody, so the captions count the same students
-  // instead. Each box holds only its own sentence: the anonymous one is shorter,
+  // With names off the captions count the same students instead of
+  // listing them. Each box holds only its own sentence: the anonymous one is shorter,
   // and keeping the named version's height would be a box with a hole in it.
-  const anonymous = view === "topics";
 
   const peak = Math.max(...bins, 1);
 
@@ -115,13 +114,13 @@ export function AccessTimePanel({ students }: AccessTimePanelProps) {
           data-anchor={afterSchoolId}
           className={`vd-caption vd-caption--after-school ${anchorClassName} ${captions}`}
         >
-          {anonymous ? anonymousAfterSchoolCaption(students) : afterSchoolCaption(students)}
+          {accessTimeNames ? afterSchoolCaption(students) : anonymousAfterSchoolCaption(students)}
         </p>
         <p
           data-anchor={nightId}
           className={`vd-alert ${captions}`}
         >
-          {anonymous ? anonymousAccessTimeCaption(students) : accessTimeCaption(students)}
+          {accessTimeNames ? accessTimeCaption(students) : anonymousAccessTimeCaption(students)}
         </p>
       </div>
     </section>

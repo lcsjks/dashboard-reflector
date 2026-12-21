@@ -332,8 +332,6 @@ export const copy = {
     invitation: [
       "For each measure, decide whether the platform should collect it. If it does, " +
         "decide whether the dashboard should also interpret it for users.",
-      "You can also choose how the class is shown: as the vendor’s ranked list, as each " +
-        "student’s individual progress, or by topic with no names.",
       "Choose what feels right to you. There is no “correct” version. Reset puts the " +
         "vendor’s dashboard back whenever you want it.",
     ],
@@ -362,14 +360,13 @@ export const copy = {
     features: {
       /**
        * The score's colour switch governs whatever verdict layer the current view
-       * draws, so its label names that layer: the bands, the direction of a
-       * change, or the topic segments. The other six labels never change.
+       * draws, so its label names that layer: the bands, or the direction of a
+       * change. The other six labels never change.
        */
       score: {
         name: "Overall score",
         representation: "Colour-code score bands",
         representationProgress: "Colour-code change",
-        representationTopics: "Colour-code topic results",
       },
       completion: { name: "Course completion", representation: "Show percentage" },
       learningTime: {
@@ -380,27 +377,46 @@ export const copy = {
       accessTime: { name: "Access time", representation: "Highlight late-night activity" },
       streaks: { name: "Streak", representation: "Show intervention warning" },
       taskTime: { name: "Avg. time per task", representation: "Colour-code time bands" },
+
+      /** The checkbox the four panel sections share, and its spoken form up to the panel. */
+      names: "Name students",
+      namesIn: "Name students in",
+      /** Closes the accessible name of the button that folds a section: "Streak options". */
+      optionsSuffix: "options",
+      /** What a folded section says about each of its options that is off. */
+      offNotes: {
+        colours: "colours off",
+        percentage: "percentage off",
+        reminder: "reminder off",
+        timeOnPlatform: "called “time on platform”",
+        lateNight: "late-night highlight off",
+        warning: "warning off",
+        names: "names off",
+      },
     },
 
     /**
-     * The frame the product draws the class in, folded at the foot of the list.
-     * Each option is two lines in the control and one, joined with a space, under
-     * the folded heading — so the teacher can see which frame is on without
-     * opening it. The legend is for screen readers only.
+     * How the class is shown, folded at the foot of the list: the view, whether it
+     * lists students, and in what order. The `summary` strings make the one line
+     * under the folded heading — the view's, then the detail's or the order's — so
+     * the teacher can see what is on without opening it, and any two have to fit
+     * that line together. The first two legends are for screen readers only.
      */
     views: {
-      heading: "Reordering class view",
+      heading: "Reordering ranking",
+      legend: "Compare each student with",
+      options: { ranking: "Overall score", progress: "Individual progress" },
+      summary: { ranking: "Overall score", progress: "Individual progress" },
+    },
+    detail: {
       legend: "Show the class as",
-      options: {
-        ranking: ["Ranked list", "(default)"],
-        progress: ["Individual", "progress"],
-        topics: ["By topic,", "no names"],
-      },
-      hints: {
-        ranking: "Every student against the class, in score order.",
-        progress: "Every student against their own result last week.",
-        topics: "The whole class by topic. No student is named.",
-      },
+      options: { each: "Every student", aggregates: "Aggregates only" },
+      summary: "aggregates",
+    },
+    order: {
+      legend: "Order of the list",
+      options: { score: "By score", alphabetical: "Alphabetical" },
+      summary: { score: "by score", alphabetical: "A–Z" },
     },
   },
 
@@ -413,19 +429,22 @@ export const copy = {
   table: {
     title: "How everyone is doing",
     subtitle: "sorted by overall score",
+    /** The individual progress view, in the order of its own score: the change. */
+    subtitleChange: "sorted by change over two weeks",
     /**
-     * Stage 4's individual progress view. It names the row order, not the score,
-     * so it stays on screen when the score is switched off.
+     * Either view, by surname. It names the row order, not the score, so it stays
+     * on screen when the score is switched off.
      */
     subtitleAlphabetical: "in alphabetical order",
-    /** Stage 4's by-topic view, where the card holds the class and no rows. */
-    titleTopics: "How the class is doing by topic",
+    /** The card with no list in it. `dashboard/derive.ts` puts "all 16" in front. */
+    titleAggregates: "How the class is doing",
+    subtitleAggregates: "students, no names",
     columns: {
       rank: "#",
       student: "Student",
       score: "Overall score",
       /** The score column in the individual progress view. */
-      change: "Change since last week",
+      scoreWeeks: "Overall score, 2 weeks ago → this week",
       completion: "Course completion",
       learningTime: "Learning time this week",
       /** The same column, named after what the platform actually records. */
@@ -439,20 +458,44 @@ export const copy = {
        * not, which is what keeps the neutral pair a pair.
        */
       scoreShort: "Score",
-      changeShort: "Change",
+      scoreWeeksShort: "2 weeks ago → this week",
       completionShort: "Completion",
       learningTimeShort: "Learning time",
       learningTimeNeutralShort: "Time on platform",
     },
+    /**
+     * What a screen reader hears between the three numbers of a progress score
+     * cell, which on screen are told apart by an arrow and a pill.
+     */
+    scoreWeeksSr: { previous: "Two weeks ago", thisWeek: "this week", change: "change" },
+  },
+
+  bands: {
+    green: "Doing well",
+    amber: "Keep an eye on",
+    red: "Needs help",
   },
 
   /**
-   * The by-topic view. Names only — the counts are in `scenario/topics.ts`, keyed
-   * by the same ids, and the class-summary figures are assembled in
-   * `dashboard/derive.ts`.
+   * The class card with no list in it: one bar per measure, for the whole class.
+   * Completion and learning time take their labels from `table.columns`. The
+   * figures on the bars, and the sentence a screen reader gets instead of them,
+   * are assembled in `dashboard/derive.ts`; `sr` holds the words between them.
    */
+  aggregates: {
+    key: {
+      range: "lowest to highest",
+      middle: "middle half of the class",
+      median: "median, the middle of the class",
+    },
+    rows: { score: "Overall score", change: "Change over two weeks" },
+    sr: { median: "median", from: "from", to: "to" },
+    byTopic: "By topic",
+    topicsHeading: "Overall score by topic",
+  },
+
+  /** Keyed by the ids in `scenario/topics.ts`, which holds the numbers. */
   topics: {
-    columnTopic: "Topic",
     names: {
       systems: "Systems of equations",
       quadratics: "Quadratic functions",
@@ -460,17 +503,6 @@ export const copy = {
       exponentials: "Exponential functions",
       logarithms: "Logarithms",
     },
-    segments: {
-      secure: "Secure",
-      developing: "Developing",
-      notYet: "Not yet",
-    },
-  },
-
-  bands: {
-    green: "Doing well",
-    amber: "Keep an eye on",
-    red: "Needs help",
   },
 
   accessTime: {
@@ -483,8 +515,15 @@ export const copy = {
     title: "Streak",
     subtitle: "days in a row with some practice",
     unit: "d",
-    /** Over the whole-class spread that replaces the leaderboard in the by-topic view. */
+    /** Over the whole-class spread that replaces the leaderboard when the panel names nobody. */
     spreadCaption: "Students by streak length",
+    /**
+     * Stage 4's individual progress view, where the panel compares students with
+     * two weeks ago instead of ranking them. The rule behind each label is
+     * `streakWindowStatus` in `dashboard/derive.ts`.
+     */
+    comparisonCaption: "Compared with two weeks ago",
+    comparison: { kept: "kept it going", started: "started", ended: "ended" },
   },
 
   hints: {
@@ -492,12 +531,17 @@ export const copy = {
     subtitle: "how often students ask the app for help",
     averageCaption: "hints per task, class average",
     classRowLabel: "Class",
-    /** Over the whole-class spread that replaces the named bars in the by-topic view. */
+    /** Over the whole-class spread that replaces the named bars when the panel names nobody. */
     spreadCaption: "Students by hints per task",
+    /** The individual progress view again; see `hintChangeDirection`. */
+    comparisonCaption: "Compared with two weeks ago",
+    comparison: { fewer: "fewer hints", same: "about the same", more: "more hints" },
+    /** Follows the earlier class average, which is assembled in `dashboard/derive.ts`. */
+    previousSuffix: "two weeks ago",
   },
 
   /**
-   * The words the by-topic view's spread labels are built from. The labels
+   * The words the whole-class spreads' labels are built from. The labels
    * themselves quote the band edges, so they are assembled in
    * `dashboard/derive.ts`: "fewer than 5 days", "5–9 days", "6 or more".
    */

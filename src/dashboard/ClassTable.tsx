@@ -1,8 +1,9 @@
+import { useState } from "react";
 import type { Student, Thresholds } from "../types";
 import { copy } from "../scenario";
+import { ClassAggregates } from "./ClassAggregates";
 import { StudentRow } from "./StudentRow";
-import { TopicOverview } from "./TopicOverview";
-import { alphabeticalOrder } from "./derive";
+import { aggregatesSubtitle, alphabeticalOrder, changeOrder } from "./derive";
 import { useSpotlight } from "./anchor";
 import { blankUnless, goneUnless, useDisplaySettings } from "./settings";
 
@@ -19,6 +20,12 @@ interface ClassTableProps {
 export function ClassTable({ students, thresholds }: ClassTableProps) {
   const cols = copy.table.columns;
   const settings = useDisplaySettings();
+  const { alphabetical, aggregatesOnly } = settings;
+
+  // Whether the topic bars under the overall score are open. It lives here and not
+  // with the bars because they unmount whenever the list comes back, and the
+  // teacher should find them as they left them.
+  const [topicsOpen, setTopicsOpen] = useState(false);
 
   // A column is not one element, so it cannot carry an anchor of its own. The
   // header cell anchors the card; the table lights every cell in the column.
@@ -34,36 +41,36 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
   //
   // Three things go when the score goes. The rank column is the score restated
   // as an order, and the subtitle names the sort out loud — leaving either would
-  // keep the ranking on screen after the teacher has taken the number off it.
+  // keep the ranking on screen after the teacher has taken the number off it. The
+  // rows themselves stay in the order they were in.
   const scoreShown = blankUnless(settings.showScore);
 
-  // The individual progress view keeps the table and its geometry and changes
-  // what is in it: the change since last week where the score was, and the rows
-  // in alphabetical order. Never by change — a ranking of improvement is the
-  // comparison with the class again. The rank goes for the same reason, and the
-  // subtitle names the new order, which is not the score and so stays when the
-  // score is switched off.
+  // The individual progress view keeps the table and changes what is in it: the
+  // score two weeks ago, this week's and the change where the score was. The score
+  // column takes its extra width from the name, so completion and learning time
+  // stay exactly where they were.
   const progress = settings.view === "progress";
-  const ordered = progress ? alphabeticalOrder(students) : students;
-  const rankShown = blankUnless(settings.showScore && !progress);
 
-  // The by-topic view is the one that restructures. The student table leaves the
-  // layout — still mounted, so every row's `useAnchor` and the column anchors are
-  // where they were — and the topic overview takes its place in flow, so the card
-  // is as tall as what it now holds and the panels below it move up. The
-  // subtitle has nothing left to name and blanks; the reminder button stays, on
-  // purpose: the platform can still act on students the teacher no longer sees.
-  const topicsView = settings.view === "topics";
-  const subtitleShown = topicsView ? blankUnless(false) : progress ? "" : scoreShown;
+  // "By score" is by the score the view shows, so in individual progress it ranks
+  // the class by improvement. The roster is authored in score order already.
+  const byScore = progress ? changeOrder(students) : students;
+  const ordered = alphabetical ? alphabeticalOrder(students) : byScore;
+  const rankShown = blankUnless(settings.showScore && !alphabetical);
+
+  // Only a subtitle that restates the score goes with it. The other two name the
+  // alphabet and the size of the class.
+  const byScoreSubtitle = progress ? copy.table.subtitleChange : copy.table.subtitle;
+  const listSubtitle = alphabetical ? copy.table.subtitleAlphabetical : byScoreSubtitle;
+  const subtitleShown = aggregatesOnly || alphabetical ? "" : scoreShown;
 
   return (
     <section className="vd-card vd-table-card">
       <header className="vd-table-head">
         <h2 className="vd-card__title">
-          {topicsView ? copy.table.titleTopics : copy.table.title}
+          {aggregatesOnly ? copy.table.titleAggregates : copy.table.title}
         </h2>
         <span className={`vd-card__subtitle ${subtitleShown}`}>
-          {progress ? copy.table.subtitleAlphabetical : copy.table.subtitle}
+          {aggregatesOnly ? aggregatesSubtitle(students) : listSubtitle}
         </span>
         <span className="vd-spacer" />
         <span
@@ -87,9 +94,19 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
         </span>
       </header>
 
-      {topicsView && <TopicOverview students={students} />}
+      {aggregatesOnly && (
+        <ClassAggregates
+          students={students}
+          topicsOpen={topicsOpen}
+          onToggleTopics={() => setTopicsOpen((open) => !open)}
+        />
+      )}
 
-      <table className={`vd-table ${litColumns} ${goneUnless(!topicsView)}`}>
+      {/* Out of the layout while the ranges stand in for it, and still mounted: the
+          column anchors are on its header cells. */}
+      <table
+        className={`vd-table ${progress ? "vd-table--weeks" : ""} ${litColumns} ${goneUnless(!aggregatesOnly)}`}
+      >
         <thead>
           <tr>
             <th scope="col" className="vd-th--rank">
@@ -106,9 +123,9 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
             */}
             <th scope="col" className="vd-th--score" data-anchor="column:score">
               <span className={scoreShown}>
-                <span className="vd-wide-only">{progress ? cols.change : cols.score}</span>
+                <span className="vd-wide-only">{progress ? cols.scoreWeeks : cols.score}</span>
                 <span className="vd-tight-only">
-                  {progress ? cols.changeShort : cols.scoreShort}
+                  {progress ? cols.scoreWeeksShort : cols.scoreShort}
                 </span>
               </span>
             </th>
@@ -133,11 +150,11 @@ export function ClassTable({ students, thresholds }: ClassTableProps) {
           </tr>
         </thead>
         <tbody>
-          {ordered.map((student) => (
+          {ordered.map((student, i) => (
             <StudentRow
               key={student.id}
               student={student}
-              rank={students.indexOf(student) + 1}
+              rank={i + 1}
               thresholds={thresholds}
             />
           ))}

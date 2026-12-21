@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { students } from "./students";
+import { topics } from "./topics";
 import { comparisons } from "./comparisons";
 import { copy } from "./copy";
 import { defaultThresholds } from "./thresholds";
-import { topics } from "./topics";
 import { classify } from "../grading";
 import {
   accessTimeCaption,
@@ -11,17 +11,22 @@ import {
   afterSchoolShare,
   afterSchoolWorkers,
   AFTER_SCHOOL_SHARE_CUTOFF,
+  aggregatesSubtitle,
   alphabeticalOrder,
   anonymousAccessTimeCaption,
   anonymousAfterSchoolCaption,
   anonymousStreakAlert,
   binLabel,
   changeDirection,
+  changeOrder,
+  changeRange,
+  CHANGE_SCALE,
   classActivityByBin,
   classHintAverage,
+  classStats,
+  completionRange,
   completionReminderTargets,
   completionReminderTrigger,
-  completionSummary,
   COMPLETION_REMINDER_MAX_PCT,
   countOnStreak,
   endedStreaks,
@@ -29,22 +34,31 @@ import {
   formatLearningTime,
   firstNameWithInitial,
   formatTaskTime,
+  hintChange,
+  hintChangeDirection,
+  hintComparison,
   hintSpread,
   HINT_SPREAD_EDGES,
-  learningTimeScaleMax,
-  learningTimeSummary,
+  HINT_STEADY_MAX,
+  learningTimeRange,
   nightShare,
   nightWorkers,
+  previousHintAverage,
   PROGRESS_STEADY_MAX,
   scoreChange,
+  scoreRange,
   streakAlert,
+  streakComparison,
   streakSpread,
+  streakWindowStatus,
   STREAK_ALERT_MIN_DAYS,
   STREAK_SPREAD_EDGES,
+  STREAK_WINDOW_DAYS,
   studentTally,
   surname,
   timePerTaskBuckets,
   topHintUsers,
+  topicRange,
 } from "../dashboard/derive";
 
 /**
@@ -173,7 +187,7 @@ describe("comparisons", () => {
  * The outcome fields are authored and never rendered, and the dashboard is where
  * rendering happens — so the guarantee is that it never reads them, not that it
  * happens to leave them alone today. Stage 4 gave it a second score to draw from,
- * which made "derive last week from the next test" a tempting shortcut. Read from
+ * which made "derive the earlier one from the next test" a tempting shortcut. Read from
  * source, in the style of `script.test.ts`.
  */
 describe("authoring notes", () => {
@@ -385,22 +399,23 @@ describe("time-per-task panel", () => {
 });
 
 /**
- * Stage 4's individual progress view: each student against their own last week.
- * What it has to show is that the frame changes who stands out — a red student
+ * Stage 4's individual progress view: each student against their own result two weeks
+ * ago. What it has to show is that the frame changes who stands out — a red student
  * near the top of the improvers, a green one slipping — so that is what is
- * pinned, alongside the range that keeps the numbers plausible for one week.
+ * pinned, alongside the range that keeps the numbers plausible for two weeks.
  */
 describe("individual progress", () => {
-  it("authors last week's score as a whole number for every student", () => {
+  it("authors the earlier score as a whole number for every student", () => {
     for (const s of students) {
       expect(Number.isInteger(s.previousScore), s.id).toBe(true);
     }
   });
 
-  it("keeps every week's change between −10 and +12", () => {
+  it("keeps every change between −10 and +12, inside the bar's scale", () => {
     for (const s of students) {
       expect(scoreChange(s), s.id).toBeGreaterThanOrEqual(-10);
       expect(scoreChange(s), s.id).toBeLessThanOrEqual(12);
+      expect(Math.abs(scoreChange(s)), s.id).toBeLessThanOrEqual(CHANGE_SCALE);
     }
   });
 
@@ -446,6 +461,33 @@ describe("individual progress", () => {
     ]);
   });
 
+  /**
+   * "By score" in this view: largest gain first. Braun and Raman are the one tie, and
+   * they go by surname, so the ranks they get do not depend on the roster's order.
+   */
+  it("ranks the class by change, ties by surname", () => {
+    expect(
+      changeOrder(students).map((s) => `${surname(s)} ${formatChange(scoreChange(s))}`),
+    ).toEqual([
+      "Adeyemi +11",
+      "Haddad +9",
+      "Chen +7",
+      "Novak +5",
+      "Sørensen +4",
+      "Lindqvist +3",
+      "Marchetti +2",
+      "Petrov +1",
+      "Duarte 0",
+      "Salas \u22121",
+      "Braun \u22122",
+      "Raman \u22122",
+      "Okafor \u22123",
+      "Weber \u22124",
+      "Bauer \u22125",
+      "Kim \u22126",
+    ]);
+  });
+
   it("signs the change with a real minus sign and no verdict", () => {
     expect(formatChange(4)).toBe("+4");
     expect(formatChange(-3)).toBe("\u22123");
@@ -454,43 +496,67 @@ describe("individual progress", () => {
 });
 
 /**
- * Stage 4's "By topic, no names" view. The topic results are class counts with
- * no student in them, so what can drift is the arithmetic — a row that no longer
- * adds up to the class — and the copy losing a name. The summary figures under
- * the topics are derived like every other sentence that quotes the roster.
+ * The two panels that rank students in the vendor's view compare them with two weeks
+ * ago in this one. What has to hold is the exhibit in the hints data:
+ * the product colours more hints as decline, and most of the students whose
+ * scores rose fastest are the ones who asked for more.
  */
-describe("by topic", () => {
-  it("accounts for every student on every topic", () => {
-    for (const t of topics) {
-      expect(t.secure + t.developing + t.notYet, t.id).toBe(students.length);
+describe("individual progress panels", () => {
+  it("authors the earlier hint rate to one decimal for every student", () => {
+    for (const s of students) {
+      expect(s.previousHintsPerTask, s.id).toBeGreaterThan(0);
+      expect(Number(s.previousHintsPerTask.toFixed(1)), s.id).toBe(s.previousHintsPerTask);
     }
   });
 
-  it("names every topic in the copy", () => {
-    const names: Readonly<Record<string, string>> = copy.topics.names;
-    for (const t of topics) {
-      expect(names[t.id]?.trim(), t.id).toBeTruthy();
-    }
+  it("counts 4 with fewer hints, 7 about the same and 5 with more", () => {
+    expect(hintComparison(students)).toEqual([
+      { label: "fewer hints", count: 4 },
+      { label: "about the same", count: 7 },
+      { label: "more hints", count: 5 },
+    ]);
   });
 
-  it("shows a need the whole class shares", () => {
-    expect(topics.some((t) => t.notYet >= 6)).toBe(true);
+  it("rounds a hint change before holding it to the steady margin", () => {
+    // The raw difference is a hair over the margin in binary, so unrounded this
+    // student would read as "more hints" on a change of exactly 0.3.
+    const student = { ...byId("kim"), hintsPerTask: 1.5, previousHintsPerTask: 1.2 };
+    expect(1.5 - 1.2).toBeGreaterThan(HINT_STEADY_MAX);
+    expect(hintChange(student)).toBe(HINT_STEADY_MAX);
+    expect(hintChangeDirection(student)).toBe("same");
   });
 
-  it("summarises completion as a range and a median", () => {
-    expect(completionSummary(students)).toBe("34–91% · median 63%");
+  it("has most of the largest improvers using more hints than two weeks ago", () => {
+    const improvers = [...students].sort((a, b) => scoreChange(b) - scoreChange(a)).slice(0, 3);
+    const more = improvers.filter((s) => hintChangeDirection(s) === "more");
+    expect(more.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("summarises learning time, rounding the half-minute median first", () => {
-    expect(learningTimeSummary(students)).toBe("0 h 40 m – 3 h 50 m · median 2 h 48 m");
-    expect(learningTimeScaleMax(students)).toBe(240);
+  it("reports the class hint average two weeks ago", () => {
+    expect(previousHintAverage(students)).toBe("3.1 two weeks ago");
   });
 
-  /**
-   * The panels in this view say the same things about the same students with
-   * nobody named. The strings are assembled the way the named ones are, so they
-   * are pinned the way the named ones are.
-   */
+  it("counts 3 streaks kept, 11 started and 2 ended over two weeks", () => {
+    expect(STREAK_WINDOW_DAYS).toBe(14);
+    expect(streakComparison(students)).toEqual([
+      { label: "kept it going", count: 3 },
+      { label: "started", count: 11 },
+      { label: "ended", count: 2 },
+    ]);
+  });
+
+  it("ends exactly the streaks the alert names", () => {
+    const ended = students.filter((s) => streakWindowStatus(s) === "ended").map((s) => s.id);
+    expect(ended.sort()).toEqual(endedStreaks(students).map((s) => s.id).sort());
+  });
+});
+
+/**
+ * Stage 4's panels with their "Name students" off. They say the same
+ * things about the same students with nobody named. The strings are assembled the
+ * way the named ones are, so they are pinned the way the named ones are.
+ */
+describe("panels without names", () => {
   it("counts the access-time students instead of naming them", () => {
     expect(anonymousAfterSchoolCaption(students)).toBe(
       "Five students do their homework right after school, in the afternoon.",
@@ -539,6 +605,94 @@ describe("by topic", () => {
     for (const bands of [streakSpread(students), hintSpread(students)]) {
       expect(bands.reduce((sum, band) => sum + band.count, 0)).toBe(students.length);
     }
+  });
+});
+
+/**
+ * Stage 4's class card with no list in it. The figures on the bars and the sentence a
+ * screen reader gets are both assembled from these, so the class behind the bars is
+ * pinned the way the captions are.
+ */
+describe("the class as ranges", () => {
+  it("takes the quartiles from the lower and the upper half", () => {
+    expect(classStats(students.map((s) => s.overallScore))).toEqual({
+      min: 46, q1: 59.5, median: 69.5, q3: 80.5, max: 94,
+    });
+    expect(classStats(students.map(scoreChange))).toEqual({
+      min: -6, q1: -2.5, median: 0.5, q3: 4.5, max: 11,
+    });
+    expect(classStats(students.map((s) => s.courseCompletionPct))).toEqual({
+      min: 34, q1: 50, median: 63, q3: 74.5, max: 91,
+    });
+    expect(classStats(students.map((s) => s.learningTimeMin))).toEqual({
+      min: 40, q1: 127.5, median: 167.5, q3: 185, max: 230,
+    });
+  });
+
+  it("leaves the middle student out of both halves of an odd class", () => {
+    expect(classStats([5, 1, 4, 2, 3])).toEqual({ min: 1, q1: 1.5, median: 3, q3: 4.5, max: 5 });
+  });
+
+  it("prints the figures each measure's own way", () => {
+    const shown = [
+      scoreRange(students),
+      changeRange(students),
+      completionRange(students),
+      learningTimeRange(students),
+    ].map(({ min, median, max }) => [min, median, max]);
+
+    expect(shown).toEqual([
+      ["46", "70", "94"],
+      ["\u22126", "+0.5", "+11"],
+      ["34%", "63%", "91%"],
+      ["0 h 40 m", "2 h 48 m", "3 h 50 m"],
+    ]);
+  });
+
+  it("reads the same figures out after the label", () => {
+    expect(scoreRange(students).spoken).toBe(": median 70, from 46 to 94");
+    expect(changeRange(students).spoken).toBe(": median +0.5, from \u22126 to +11");
+  });
+
+  it("puts each figure where its own scale says", () => {
+    expect(scoreRange(students).at.min).toBe(46);
+    // Zero has to be the middle of the track: the line that marks it is drawn there.
+    expect(changeRange(students).at.median).toBeCloseTo(50 + (0.5 / 24) * 100, 10);
+    expect(changeRange(students).zero).toBe("0");
+    // Four hours, the longest time rounded up, and not the longest time itself.
+    expect(learningTimeRange(students).at.max).toBeCloseTo((230 / 240) * 100, 10);
+  });
+
+  it("says how many students it stands for without naming one", () => {
+    expect(aggregatesSubtitle(students)).toBe("all 16 students, no names");
+  });
+});
+
+/** The bars that open under the overall score. Authored, and class level only. */
+describe("topics", () => {
+  it("keeps every topic's figures in order, on the score's scale", () => {
+    for (const { id, min, q1, median, q3, max } of topics) {
+      const figures = [0, min, q1, median, q3, max, 100];
+      expect([...figures].sort((a, b) => a - b), id).toEqual(figures);
+    }
+  });
+
+  it("has a name in the copy for every id, and no name without one", () => {
+    expect(topics.map((t) => t.id).sort()).toEqual(Object.keys(copy.topics.names).sort());
+  });
+
+  it("finds logarithms hardest and systems of equations easiest", () => {
+    const byMedian = [...topics].sort((a, b) => a.median - b.median);
+    expect(byMedian[0]?.id).toBe("logarithms");
+    expect(byMedian[byMedian.length - 1]?.id).toBe("systems");
+  });
+
+  it("draws a topic on the class's own scale", () => {
+    const logarithms = topics.find((t) => t.id === "logarithms");
+    if (!logarithms) throw new Error("no logarithms topic");
+    const { at, min, median, max } = topicRange(logarithms);
+    expect([min, median, max]).toEqual(["30", "61", "90"]);
+    expect([at.min, at.median, at.max]).toEqual([30, 61, 90]);
   });
 });
 

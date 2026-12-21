@@ -9,8 +9,8 @@ the narrow-screen gate.
 ## The hard boundary
 
 `Dashboard`, `ClassTable`, `StudentRow`, `ScorePill`, `ProgressBar`, `DashboardHeader`,
-`AccessTimePanel`, `StreakPanel`, `HintsPanel`, `TimePerTaskPanel`, `TopicOverview`,
-`SpreadBars`, plus `anchor.tsx`, `settings.tsx` and `derive.ts`.
+`AccessTimePanel`, `StreakPanel`, `HintsPanel`, `TimePerTaskPanel`,
+`SpreadBars`, `ClassAggregates`, plus `anchor.tsx`, `settings.tsx` and `derive.ts`.
 
 **These components know nothing about the experiment.** They take students plus a
 threshold config and render a dashboard. Stage 1's browse screen and stage 2's
@@ -19,10 +19,6 @@ threshold step use the *same components* with different threshold values.
 `index.ts` exports `Dashboard`, the settings provider with its types (`DisplaySettings`,
 `DashboardView`, `DisplayFlag`), and five derivations — nothing else. That is what keeps
 a stage from reaching past `Dashboard` and wiring itself to a panel.
-
-`TopicOverview` reads `topics` from `scenario` directly, the way every component reads
-`copy`: the topic results are class-level and the same in every stage, so a prop would
-only move the import.
 
 ## The three contracts
 
@@ -58,25 +54,35 @@ checks the list against this module's source in both directions.
 ### 2. `settings.tsx` — what the product is willing to show
 
 A stage supplies `DisplaySettings`: seven `show*` flags for whether a measure is produced
-at all, seven more for whether the dashboard interprets it, and `completionReminderButton`.
-A component asks only about its own feature, never which stage is asking. Why the first two
-kinds differ, and why the third is neither, is in `settings.tsx`'s own header.
+at all, seven more for whether the dashboard interprets it, four `*Names` flags for whether a
+panel names students, and `completionReminderButton`. A component asks only about its own
+feature, never which stage is asking. Why the kinds differ is in `settings.tsx`'s own header.
 
-One setting is not a flag: `view` (`DashboardView`) is the reference frame the product
-draws in — `"ranking"` (every student against the class, the vendor's choice),
-`"progress"` (every student against their own last week) or `"topics"` (the class by
-topic, nobody named). `DisplayFlag` is every key except `view`, which is what a stage's
-on/off handler takes.
+The names flags are **one per panel** — `hintNames`, `accessTimeNames`, `streakNames`,
+`taskTimeNames` — because the panels are not equally sensitive. There is no master switch and
+**no setting for the class list**, which names every student it lists.
+
+Three settings are about how the class is shown rather than about a measure:
+
+- `view` (`DashboardView`) — the reference frame: `"ranking"` (every student against the
+  class, the vendor's choice) or `"progress"` (every student against their own result two
+  weeks ago).
+- `alphabetical` — the order of the class list, in either view.
+- `aggregatesOnly` — the class card shows the whole class as range bars instead of a list.
+
+`DisplayFlag` is every key except `view`, which is what a stage's on/off handler takes. None
+of the three reaches the panels, apart from the view swapping Streak and Hints.
 
 **Every flag keeps its meaning in every view.** A collect switch blanks whatever form its
-measure takes in the view showing — a row cell, a change value, a class-level figure. A
+measure takes in the view showing — a row cell, a change value, a range bar. A
 representation flag governs whatever verdict layer that view draws — band colours, change
-colours, topic colours, hint-band colours. No switch is ever greyed out as "not
-applying"; under this rule they always apply.
+colours, hint colours. No switch is ever greyed out as "not applying". The two controls with
+nothing to act on are not offered: the Hints names in individual progress, and the order with
+aggregates only.
 
-- `DEFAULT_DISPLAY_SETTINGS` — `view: "ranking"`, the fourteen measure and representation
-  flags true and the action flag **false**, which is what lets **stages 1-3 render without
-  a provider**.
+- `DEFAULT_DISPLAY_SETTINGS` — `view: "ranking"`, `alphabetical` and `aggregatesOnly` false,
+  the fourteen measure and representation flags and the four names flags true, and the action
+  flag **false**, which is what lets **stages 1-3 render without a provider**.
 - `VENDOR_DISPLAY_SETTINGS` — the default plus that one flag. Stage 4 starts here, and
   its **Reset** restores it.
 
@@ -84,32 +90,99 @@ applying"; under this rule they always apply.
 
 #### The interaction matrix
 
-| Control | Ranked list (default) | Individual progress | By topic, no names |
-|---|---|---|---|
-| Overall score: collect | as before | blanks the change values | blanks the topic table in place |
-| Overall score: colours | green/amber/red bands | green/neutral/blue for change | colours the topic segments and swatches |
-| Course completion: collect / percentage | as before | as before | summary row blanked / its figures blanked |
-| Learning time: collect / label | as before | as before | summary row blanked / label swapped |
-| Completion reminder button | as before | as before | as before, its own flags only |
-| Rank column `#` and table subtitle | as before | blanked in place / "in alphabetical order" | table not shown / subtitle blank |
-| Row order | by score (roster order) | alphabetical by surname | n/a |
-| Access time panel | as before | as before | anonymous captions |
-| Streak panel | as before | as before | whole-class spread and anonymous alert |
-| Hints panel | as before | as before | whole-class spread |
-| Avg. time per task panel | as before | as before | no name lists, tooltips without names |
-| Panel collapse | applies | applies | applies |
+| Control | Overall score (default) | Individual progress |
+|---|---|---|
+| Overall score: collect | blanks the pill in place | blanks 2 weeks ago → this week and the pill in place |
+| Overall score: colours on | band colours and band words | direction colours; the two scores stay neutral |
+| Overall score: colours off | grey pill, no dot, no band word | grey pill, no dot; the two scores stay neutral |
+| Course completion: collect / percentage | blanks the bar / its figure | the same |
+| Learning time: collect / label | blanks the time / swaps the heading | the same |
+| Completion reminder button | its own flags only | the same |
+| Detail: Every student | student table | the same |
+| Detail: Aggregates only | three range bars (score, completion, learning time), By topic available | three range bars (change, completion, learning time), a "0" line, no By topic |
+| Order: By score | roster order, ranks, "sorted by overall score" | change order, ranks, "sorted by change over two weeks" |
+| Order: Alphabetical | surname order, ranks blanked, "in alphabetical order" | the same |
+| Aggregates, a measure off | its row blanks in place | the same |
+| Aggregates, score colours | no effect | no effect |
+| Column widths | 5 / 22 / 20 / 35 / 18 | 5 / 17 / 25 / 35 / 18 |
+| Access time panel | histogram and captions | the same |
+| Streak panel | leaderboard | compared with two weeks ago: kept / started / ended |
+| Hints panel | leader bars and class row | compared with two weeks ago: fewer / same / more, plus "3.1 two weeks ago" |
+| Hints: colours | red top users, green lowest | green fewer, neutral same, blue more |
+| Avg. time per task panel | three buckets | the same |
+| Name students (each panel) off | that panel's anonymous form (below) | the same; Hints has no such option here |
+| Panel collapse | applies | applies |
 
-The **reminder button stays in the topic view** on purpose: the platform can still act on
-students the teacher no longer sees, and that tension should stay visible. In progress,
-**"in alphabetical order" stays when the score is off** — it names the row order, not the
-score, so it is not a restatement. The `#` column still blanks there: a rank in an
-alphabetical list would be the score again.
+#### Row order and ranks
 
-In progress the pill shows the signed change (`formatChange`, a true minus sign) and,
+**"By score" means the score the view shows**: the overall score in one view, the change in the
+other (`changeOrder`: largest gain first, ties by surname). A ranking of improvement is
+offered on purpose: ranking is a sort order laid over any measure, and that is what the
+control exhibits. Individual progress sorts by nothing but the change or the surname.
+
+Ranks are positions 1–16 in the order shown, so ties get consecutive numbers. In alphabetical
+order the `#` column blanks in place: a place in the alphabet is not a rank.
+
+With the score off the rows **keep their order**. The ranks and both "sorted by …" subtitles
+blank, because they restate it. **"in alphabetical order" stays** — it names the row order,
+not the score. The order never reaches the panels, whose top lists keep their own.
+
+#### The progress score cell
+
+The cell reads `35 → 46` and then the change pill. The two scores never carry colour, and
+visually hidden fragments (`copy.table.scoreWeeksSr`) make it read aloud as "Two weeks ago 35,
+this week 46, change +11". `showScore` blanks the numbers and the pill together.
+
+The pill shows the signed change (`formatChange`, a true minus sign) and,
 with colours on, `--improved` green, `--steady` neutral or `--declined` **blue, not red**:
 red is the colour this product uses for a child it has judged. `PROGRESS_STEADY_MAX`
 (`derive.ts`) sets the neutral band. There is no verdict word: a label would turn the
 change back into a band.
+
+**With the colours off the pill stays**, in both views, in the grey of a steady change
+(`--plain`): no dot, no band word, and even padding because there is no dot.
+
+#### Column widths
+
+The student table is `table-layout: fixed`, so the percentages in the matrix hold exactly.
+**Course completion and learning time keep the same width and position in both views**; the
+progress view's wider score cell is paid for by the name. The widths follow the view only,
+never the order.
+In the 860px container tier the rank column is not displayed, and its share goes to the
+score in the overall score view and to the name in the progress view. That makes both views
+22 / 25 / 35 / 18 there, which is what keeps the "Keep an eye on" pill inside its cell.
+
+#### Aggregates only
+
+`ClassAggregates` renders in normal flow under the card header, and `ClassTable` takes the
+student table out of the layout with `goneUnless` — still mounted, because the three column
+anchors are on its header cells. The card's title and subtitle change with it, and **nothing
+in the card identifies a student**. The panels keep following their own names flags.
+
+Each row is one measure for the whole class: a pale run from lowest to highest, a darker one
+over the middle half, a tick at the median. The figures come from `classStats`, whose
+quartiles are the **medians of the lower and upper halves**, and each measure formats its own:
+
+| Row | Scale | Printed |
+|---|---|---|
+| Overall score | 0–100 | whole numbers, the median rounded half up |
+| Change over two weeks | ±`CHANGE_SCALE` (12), so zero is the middle | signed, the median to one decimal |
+| Course completion | 0–100% | the median to one decimal if it needs one |
+| Learning time | 0 to the longest time, rounded up to a full hour | whole minutes, rounded before formatting |
+
+- The three numbers sit **above the bar, over the points they name** — never in a side column,
+  under the bar or behind a hover.
+- The bar and the key are `aria-hidden`; the same numbers follow the label as hidden text
+  ("Overall score: median 70, from 46 to 94"), so nothing is read twice.
+- Each row blanks in place with its measure. `completionPercentage` off blanks the completion
+  numbers, spoken ones included, and keeps the bar. `scoreColors` does nothing here.
+- **No band cut-offs are drawn.** A line nobody explains would be one more verdict.
+
+**By topic.** In the overall score view the score row carries a button that opens one bar per
+topic in an inset panel. The panel is drawn *behind* the rows rather than around them, so every
+topic bar sits on exactly the score bar's scale. The figures are authored and class level only
+(`docs/specs/scenario-data.md`). Whether it is open is `useState` in `ClassTable`, not a
+setting: Reset leaves it alone, and it survives a trip through the list or the other view.
 
 ### 3. `derive.ts` — every sentence that quotes a number
 
@@ -133,53 +206,63 @@ contents go. No "Data not collected" placeholder, no reflow, no animation.
 
 That holds **inside every view**: a single measure switched off still blanks in place.
 
-### Three sanctioned exceptions
+### Four sanctioned exceptions
 
 Each of these restructures on purpose. A later change must not "fix" them back.
 
-1. **Changing the view.** Individual progress changes cell contents and row order; the
-   row count, the columns and the geometry stay. By topic takes the student table out of
-   the layout and puts the topic overview in its place, so **the table card resizes to
-   its content and the panels below move.**
+1. **Changing the view, the order or the detail.**
+   - Individual progress changes the cell contents and the column widths, and swaps the Streak
+     and Hints panel contents for two-week comparison rows.
+   - The order control changes the row order, the ranks and the subtitle.
+   - Aggregates only replaces the student table with the range bars. The table stays mounted.
+   - Without aggregates only, the row count stays and the student table stays in the layout.
 2. **A panel area with nothing left in it collapses** (below).
-3. **By topic restructures the panels it anonymises** (below): Streak and Hints show
-   whole-class spreads instead of named bars, and "Avg. time per task" drops its name
-   lists.
+3. **A panel's "Name students" off restructures that panel** (below). In the overall score
+   view, Streak and Hints show whole-class spreads instead of named bars. In both views, "Avg.
+   time per task" drops its name lists and their reserved space.
+4. **By topic opens and closes its panel.** It is a view of the same measure, not a blank.
 
-View changes are instant, like every other stage 4 change: no transition, no animation.
+All of it is instant, like every other stage 4 change: no transition, no animation.
 
 Taking something out of the layout is `goneUnless(shown)`, which returns `vd-gone` —
 `display: none`, **still not an unmount**, for the second reason above: every `useAnchor`
-call stays unconditional and the anchor scanner still finds every id. Nothing but the
-first two exceptions may use it. Exception 3 swaps named content for anonymous content,
-so it is an ordinary conditional render, and every anchor sits outside the swap.
-
-**The topic-view technique.** `ClassTable` keeps its header and its `<table>` mounted.
-The table gets `vd-gone`; `TopicOverview` renders before it, in flow. The title becomes
-"How the class is doing by topic", the subtitle blanks (it has nothing left to name), and
-the reminder button stays. The overview is two tables: the topic results (one stacked bar
-per topic, segment widths by `flex-grow`, no threshold lines because where "secure" starts
-is the platform's call) blanked by `showScore` and coloured by `scoreColors`, with three
-shades of the accent when that is off; and a class summary — completion and learning time
-as range and median — answering to their own collect and representation flags.
-Switching back restores the card to the pixel.
+call stays unconditional and the anchor scanner still finds every id. Only the student table
+and the second exception may use it. The rest swap or add content that carries no anchor, so
+they are ordinary conditional renders.
 
 **The collapse rule.** `.vd-panels` takes `goneUnless(showAccessTime || showStreaks ||
 showHints)`: all three off and the row goes; one or two off and they blank in place as
 before. The "Avg. time per task" card takes `goneUnless(showTaskTime)`, since it is alone
 in its row. Both apply in every view.
 
-**Anonymised panels (by topic only).**
+**Comparison panels (individual progress).** In this view **no panel ranks students against
+each other**, whatever the class list is doing, so the two that did compare the class with two
+weeks ago instead. Both are `SpreadBars`, name nobody, and look the same whatever their names
+flag says.
 
-- *Access time* keeps its histogram and bars; the two captions become counts without
-  names (`anonymousAccessTimeCaption`, `anonymousAfterSchoolCaption`).
-- *Streak* swaps the leaderboard for `SpreadBars` over `streakSpread` — students per band
-  of streak length, its lowest edge the alert's own `STREAK_ALERT_MIN_DAYS` — and the
-  alert names nobody (`anonymousStreakAlert`).
-- *Hints* keeps its statistic and swaps the leaderboard for `SpreadBars` over
-  `hintSpread`. With `hintColors` on, the lowest band is green and the highest red; off,
-  every band is the neutral accent.
-- *Avg. time per task* keeps its three buckets and dots, drops the name rosters
+- *Streak* counts runs kept, started and ended over the last two weeks (`streakComparison`).
+  Its alert is unchanged, and named or anonymous by `streakNames`.
+- *Hints* counts who uses fewer hints, about the same or more (`hintComparison`), and the class
+  average from two weeks ago sits under this week's. With `hintColors` on, fewer is green and
+  more is blue. That is the vendor's reading, and the roster is authored to make it wrong about
+  two of the three biggest improvers — so do not neutralise the default. The flag is how the
+  teacher does.
+
+Access time and "Avg. time per task" rank nobody and do not change.
+
+**Anonymised panels.** Each flag acts on its own panel only, in either view and with or
+without aggregates only, so mixed states are normal.
+
+- *Access time* (`accessTimeNames`) keeps its histogram and bars; the two captions become
+  counts without names (`anonymousAccessTimeCaption`, `anonymousAfterSchoolCaption`).
+- *Streak* (`streakNames`), in the overall score view, swaps the leaderboard for `SpreadBars`
+  over `streakSpread` — students per band of streak length, its lowest edge the alert's own
+  `STREAK_ALERT_MIN_DAYS`. In both views the alert names nobody (`anonymousStreakAlert`).
+- *Hints* (`hintNames`), in the overall score view, keeps its statistic and swaps the
+  leaderboard for `SpreadBars` over `hintSpread`. With `hintColors` on, the lowest band is
+  green and the highest red; off, every band is the neutral accent. In individual progress the
+  flag has no effect.
+- *Avg. time per task* (`taskTimeNames`) keeps its three buckets and dots, drops the name rosters
   (`vd-buckets--anonymous` lets the buckets shrink to the dots), and the dot tooltips give
   the time only.
 
@@ -193,7 +276,7 @@ stage 5's appendix — is a plain conditional render and is *supposed* to grow w
 the `#` rank column, the "sorted by overall score" subtitle and the band legend. A
 ranking that survives the removal of the number it ranks by is still that number.
 
-**Representation off keeps every value.** Bare score with no colour or verdict; progress
+**Representation off keeps every value.** The score in a grey pill with no verdict; progress
 bar with the percentage blanked *in place* so the track does not grow; the same durations,
 the same hint rates in one neutral colour; the same histogram with the late bins in the
 evening's own tone; the same three time buckets with no green and no red; the streak

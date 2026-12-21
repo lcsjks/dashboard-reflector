@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { DashboardView, DisplayFlag, DisplaySettings } from "../dashboard";
 import { copy } from "../scenario";
 
@@ -19,11 +19,11 @@ interface RedesignPanelProps {
 }
 
 /**
- * One row per feature: whether the measure exists, and — nested under it —
- * whether the dashboard interprets it. For most features there is exactly one
- * interpretive device; "Course completion" has two (percentage and reminder button).
+ * One option of a measure that is being collected: whether the dashboard interprets
+ * it, whether its panel names students, or — for "Course completion" — whether the
+ * product offers to act on it.
  */
-interface RepresentationControl {
+interface OptionControl {
   key: DisplayFlag;
   label: string;
   /**
@@ -32,17 +32,34 @@ interface RepresentationControl {
    * called follows what it now colours.
    */
   labelByView?: Partial<Record<DashboardView, string>>;
+  /** The accessible name, where several sections share one visible label. */
+  spoken?: string;
+  /** What the folded section says about this option while it is off. */
+  offNote: string;
+  /** The view in which the option has nothing to act on, so it is not offered. */
+  hiddenIn?: DashboardView;
 }
 
+/** One section per feature: whether the measure exists and, folded under it, how. */
 interface FeatureControl {
   /** The measure itself. Off empties its slot without moving anything. */
   data: DisplayFlag;
-  /** One or more devices that turn the measure into a verdict. */
-  representations: readonly RepresentationControl[];
-  copy: { name: string; representation?: string };
+  options: readonly OptionControl[];
+  name: string;
 }
 
 const features = copy.stage4.features;
+const { offNotes } = features;
+
+/** "Name students", which reads the same in all four panel sections. */
+function namesOption(key: DisplayFlag, panel: string): OptionControl {
+  return {
+    key,
+    label: features.names,
+    spoken: `${features.namesIn} ${panel}`,
+    offNote: offNotes.names,
+  };
+}
 
 /**
  * In the order the doc lists them, which is roughly the order the dashboard
@@ -51,58 +68,177 @@ const features = copy.stage4.features;
 const CONTROLS: readonly FeatureControl[] = [
   {
     data: "showScore",
-    representations: [
+    name: features.score.name,
+    options: [
       {
         key: "scoreColors",
         label: features.score.representation,
-        labelByView: {
-          progress: features.score.representationProgress,
-          topics: features.score.representationTopics,
-        },
+        labelByView: { progress: features.score.representationProgress },
+        offNote: offNotes.colours,
       },
     ],
-    copy: features.score,
   },
   {
     data: "showCompletion",
-    representations: [
-      { key: "completionPercentage", label: features.completion.representation },
-      { key: "completionReminderButton", label: "Completion reminder" },
+    name: features.completion.name,
+    options: [
+      {
+        key: "completionPercentage",
+        label: features.completion.representation,
+        offNote: offNotes.percentage,
+      },
+      {
+        key: "completionReminderButton",
+        label: "Completion reminder",
+        offNote: offNotes.reminder,
+      },
     ],
-    copy: features.completion,
   },
   {
     data: "showLearningTime",
-    representations: [{ key: "learningTimeLabel", label: features.learningTime.representation }],
-    copy: features.learningTime,
+    name: features.learningTime.name,
+    options: [
+      {
+        key: "learningTimeLabel",
+        label: features.learningTime.representation,
+        offNote: offNotes.timeOnPlatform,
+      },
+    ],
   },
   {
     data: "showHints",
-    representations: [{ key: "hintColors", label: features.hints.representation }],
-    copy: features.hints,
+    name: features.hints.name,
+    options: [
+      { key: "hintColors", label: features.hints.representation, offNote: offNotes.colours },
+      // The individual progress view counts changes in hint use and names nobody.
+      { ...namesOption("hintNames", features.hints.name), hiddenIn: "progress" },
+    ],
   },
   {
     data: "showAccessTime",
-    representations: [{ key: "nightColors", label: features.accessTime.representation }],
-    copy: features.accessTime,
+    name: features.accessTime.name,
+    options: [
+      {
+        key: "nightColors",
+        label: features.accessTime.representation,
+        offNote: offNotes.lateNight,
+      },
+      namesOption("accessTimeNames", features.accessTime.name),
+    ],
   },
   {
     data: "showStreaks",
-    representations: [{ key: "streakWarning", label: features.streaks.representation }],
-    copy: features.streaks,
+    name: features.streaks.name,
+    options: [
+      {
+        key: "streakWarning",
+        label: features.streaks.representation,
+        offNote: offNotes.warning,
+      },
+      namesOption("streakNames", features.streaks.name),
+    ],
   },
   {
     data: "showTaskTime",
-    representations: [{ key: "taskTimeColors", label: features.taskTime.representation }],
-    copy: features.taskTime,
+    name: features.taskTime.name,
+    options: [
+      {
+        key: "taskTimeColors",
+        label: features.taskTime.representation,
+        offNote: offNotes.colours,
+      },
+      namesOption("taskTimeNames", features.taskTime.name),
+    ],
   },
 ];
 
-/** In the order the control sets them out, the vendor's own first. */
-const VIEWS: readonly DashboardView[] = ["ranking", "progress", "topics"];
+function optionsIn(control: FeatureControl, view: DashboardView): readonly OptionControl[] {
+  return control.options.filter((option) => option.hiddenIn !== view);
+}
 
-/** The fieldset the fold button opens. One panel on screen, so one id. */
+/**
+ * "late-night highlight off · names off" — which of a section's options are off, for
+ * the line under its name while it is folded. Empty when none is, and when the
+ * measure itself is off: its options are not in question then.
+ *
+ * It says what one section is set to and nothing more. No line here adds sections
+ * up, because nothing in this run counts the teacher's choices.
+ */
+export function sectionOffNote(
+  section: DisplayFlag,
+  settings: DisplaySettings,
+  view: DashboardView,
+): string {
+  const control = CONTROLS.find((c) => c.data === section);
+  if (!control || !settings[section]) return "";
+  return optionsIn(control, view)
+    .filter((option) => !settings[option.key])
+    .map((option) => option.offNote)
+    .join(" · ");
+}
+
+/** What the last section's button opens. One panel, so one id. */
 const VIEWS_ID = "redesign-views-options";
+
+/**
+ * Everything that unfolds here does so inside a list that scrolls, so near its foot
+ * a click can look like it did nothing but turn the chevron. Bring what it opened
+ * into view — after React has drawn it, instantly, since nothing on this screen
+ * animates, and `nearest` so a list that already shows it does not move.
+ */
+function revealOnceDrawn(id: string) {
+  window.requestAnimationFrame(() =>
+    document.getElementById(id)?.scrollIntoView({ block: "nearest" }),
+  );
+}
+
+/** Points right while folded and down while open; the button's own state turns it. */
+function Chevron() {
+  return (
+    <svg
+      className="redesign-chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+    >
+      <path d="M4 6l4 4 4-4" />
+    </svg>
+  );
+}
+
+interface SegmentsProps<T extends string> {
+  /** The radio group's name, unique in the panel. */
+  name: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onPick: (value: T) => void;
+}
+
+/**
+ * Native radios, drawn as a segmented control the same way the switches are drawn:
+ * the input stays focusable and announced, and the face beside it is what gets
+ * painted. The fieldset around it supplies the group's name.
+ */
+function Segments<T extends string>({ name, options, value, onPick }: SegmentsProps<T>) {
+  return (
+    <div className="redesign-segments">
+      {options.map((option) => (
+        <label key={option.value} className="redesign-segment">
+          <input
+            type="radio"
+            className="redesign-segment__input"
+            name={name}
+            value={option.value}
+            checked={value === option.value}
+            onChange={() => onPick(option.value)}
+          />
+          <span className="redesign-segment__face">{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
 
 export function RedesignPanel({
   settings,
@@ -113,28 +249,30 @@ export function RedesignPanel({
   onFinish,
 }: RedesignPanelProps) {
   const labels = copy.stage4;
-  const views = labels.views;
+  const { views, detail, order } = labels;
+  const { view, alphabetical, aggregatesOnly } = settings;
 
   /**
-   * Whether the view section is unfolded. The panel's own UI state rather than a
-   * setting: it is not part of what the dashboard shows, so it is kept out of
-   * `DisplaySettings` — Reset changes the settings and leaves this alone — and,
-   * like everything else in this stage, out of `Session`. The panel mounts with
-   * the controls, so the section starts folded every time the stage opens.
+   * What is unfolded: which of the seven sections, and the one under them. The
+   * panel's own UI state rather than settings, because it is not part of what the
+   * dashboard shows: it is kept out of `DisplaySettings` — Reset changes the settings
+   * and leaves these alone — and, like everything else in this stage, out of
+   * `Session`. The panel mounts with the controls, so everything starts folded every
+   * time the stage opens.
    */
+  const [openSections, setOpenSections] = useState<ReadonlySet<DisplayFlag>>(new Set());
   const [viewsOpen, setViewsOpen] = useState(false);
-  const viewsRef = useRef<HTMLFieldSetElement>(null);
 
-  /**
-   * The section is last in a list that scrolls, so on a laptop-height screen it
-   * opens below the list's visible edge and the click looks like it did nothing
-   * but turn the chevron. Bring the options into view as they open — instantly,
-   * since nothing on this screen animates, and `nearest` so a list that already
-   * shows them does not move.
-   */
-  useEffect(() => {
-    if (viewsOpen) viewsRef.current?.scrollIntoView({ block: "nearest" });
-  }, [viewsOpen]);
+  const toggleSection = (section: DisplayFlag, optionsId: string) => {
+    setOpenSections((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(section)) next.add(section);
+      return next;
+    });
+    revealOnceDrawn(optionsId);
+  };
+
+  const listOrder = alphabetical ? order.summary.alphabetical : order.summary.score;
 
   return (
     <aside className="redesign-panel" aria-label={labels.kicker}>
@@ -148,22 +286,52 @@ export function RedesignPanel({
       <div className="redesign-panel__list">
         {CONTROLS.map((control) => {
           const collected = settings[control.data];
+          // A section stays marked open while its measure is off, so switching the
+          // measure back on finds it as the teacher left it.
+          const open = collected && openSections.has(control.data);
+          const note = open ? "" : sectionOffNote(control.data, settings, view);
+          const optionsId = `redesign-${control.data}-options`;
+          const noteId = `redesign-${control.data}-note`;
           return (
             <section key={control.data} className="redesign-feature">
               <div className="redesign-feature__head">
-                <span
-                  className={`redesign-feature__name ${
-                    collected ? "" : "redesign-feature__name--off"
-                  }`}
+                {/* `aria-disabled` and not `disabled`: with the measure off there is
+                    nothing to unfold, but the teacher tabbing through the list should
+                    still meet the section and hear that it is unavailable. */}
+                <button
+                  type="button"
+                  className="redesign-feature__toggle"
+                  aria-label={`${control.name} ${features.optionsSuffix}`}
+                  aria-expanded={open}
+                  aria-controls={optionsId}
+                  aria-describedby={note ? noteId : undefined}
+                  aria-disabled={!collected}
+                  onClick={() => {
+                    if (collected) toggleSection(control.data, optionsId);
+                  }}
                 >
-                  {control.copy.name}
-                </span>
+                  <Chevron />
+                  <span className="redesign-feature__titles">
+                    <span
+                      className={`redesign-feature__name ${
+                        collected ? "" : "redesign-feature__name--off"
+                      }`}
+                    >
+                      {control.name}
+                    </span>
+                    {note && (
+                      <span id={noteId} className="redesign-feature__note">
+                        {note}
+                      </span>
+                    )}
+                  </span>
+                </button>
                 {/* The switch carries no visible text, so it borrows the metric's. */}
                 <label className="redesign-switch">
                   <input
                     type="checkbox"
                     className="redesign-switch__input"
-                    aria-label={control.copy.name}
+                    aria-label={control.name}
                     checked={collected}
                     onChange={(event) => onChange(control.data, event.target.checked)}
                   />
@@ -174,23 +342,24 @@ export function RedesignPanel({
               </div>
 
               {/*
-                The representation goes with the measure, but the flag behind it
-                does not: onChange only ever writes the key it was handed, so a
-                teacher who switches a measure back on finds the interpretive
+                The options go with the measure and with the fold, but the flags
+                behind them do not: onChange only ever writes the key it was handed,
+                so a teacher who switches a measure back on finds the interpretive
                 layer exactly as they left it.
               */}
-              {collected && (
-                <div className="redesign-feature__representations">
-                  {control.representations.map((rep) => (
-                    <label key={rep.key} className="redesign-check">
+              {open && (
+                <div id={optionsId} className="redesign-feature__options">
+                  {optionsIn(control, view).map((option) => (
+                    <label key={option.key} className="redesign-check">
                       <input
                         type="checkbox"
                         className="redesign-check__input"
-                        checked={settings[rep.key]}
-                        onChange={(event) => onChange(rep.key, event.target.checked)}
+                        aria-label={option.spoken}
+                        checked={settings[option.key]}
+                        onChange={(event) => onChange(option.key, event.target.checked)}
                       />
                       <i className="redesign-check__box" />
-                      {rep.labelByView?.[settings.view] ?? rep.label}
+                      {option.labelByView?.[view] ?? option.label}
                     </label>
                   ))}
                 </div>
@@ -200,11 +369,11 @@ export function RedesignPanel({
         })}
 
         {/*
-          The frame the class is drawn in, last in the list and folded. It is not
-          a feature like the seven above it — it changes how all of them are
-          shown, not whether one of them is — so it sits under them rather than
-          among them. Folded, it still names the view that is on, so the teacher
-          can always tell which frame they are looking at.
+          How the class is shown, last in the list: the view, whether it lists
+          students, and in what order. None of it is a feature like the seven above —
+          it changes how all of them are drawn, not whether one of them is — so it
+          sits under them rather than among them. Folded, one line still says what is
+          on, so the teacher can always tell which frame they are looking at.
         */}
         <section className="redesign-views">
           <button
@@ -212,60 +381,68 @@ export function RedesignPanel({
             className="redesign-views__toggle"
             aria-expanded={viewsOpen}
             aria-controls={VIEWS_ID}
-            onClick={() => setViewsOpen((open) => !open)}
+            onClick={() => {
+              setViewsOpen((open) => !open);
+              revealOnceDrawn(VIEWS_ID);
+            }}
           >
+            <Chevron />
             <span className="redesign-views__titles">
               <span className="redesign-views__heading">{views.heading}</span>
               <span className="redesign-views__current">
-                {views.options[settings.view].join(" ")}
+                {views.summary[view]} · {aggregatesOnly ? detail.summary : listOrder}
               </span>
             </span>
-            <svg
-              className="redesign-views__chevron"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path d="M4 6l4 4 4-4" />
-            </svg>
           </button>
 
-          {/* Native radios, drawn as a segmented control the same way the
-              switches above are drawn: the input stays focusable and announced,
-              and the face beside it is what gets painted. */}
           {viewsOpen && (
-            <fieldset id={VIEWS_ID} ref={viewsRef} className="redesign-views__options">
-              <legend className="redesign-views__legend">{views.legend}</legend>
-              <div className="redesign-segments">
-                {VIEWS.map((view) => {
-                  const [first, second] = views.options[view];
-                  return (
-                    <label key={view} className="redesign-segment">
-                      <input
-                        type="radio"
-                        className="redesign-segment__input"
-                        name="redesign-view"
-                        value={view}
-                        checked={settings.view === view}
-                        onChange={() => onViewChange(view)}
-                      />
-                      {/* One child, so the face can centre it and the line
-                          break still breaks: a bare <br> in a flex box is a
-                          flex item of its own. */}
-                      <span className="redesign-segment__face">
-                        <span>
-                          {first}
-                          <br />
-                          {second}
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="redesign-views__hint">{views.hints[settings.view]}</p>
-            </fieldset>
+            <div id={VIEWS_ID} className="redesign-views__body">
+              <fieldset className="redesign-views__view">
+                <legend className="redesign-views__legend">{views.legend}</legend>
+                <Segments
+                  name="redesign-view"
+                  options={[
+                    { value: "ranking", label: views.options.ranking },
+                    { value: "progress", label: views.options.progress },
+                  ]}
+                  value={view}
+                  onPick={onViewChange}
+                />
+              </fieldset>
+
+              <fieldset className="redesign-views__detail">
+                <legend className="redesign-views__legend">{detail.legend}</legend>
+                <Segments
+                  name="redesign-detail"
+                  options={[
+                    { value: "each", label: detail.options.each },
+                    { value: "aggregates", label: detail.options.aggregates },
+                  ]}
+                  value={aggregatesOnly ? "aggregates" : "each"}
+                  onPick={(picked) => {
+                    onChange("aggregatesOnly", picked === "aggregates");
+                    revealOnceDrawn(VIEWS_ID);
+                  }}
+                />
+              </fieldset>
+
+              {/* A question about the list, so it hangs under "Every student" and goes
+                  when there is no list. The setting behind it is left alone. */}
+              {!aggregatesOnly && (
+                <fieldset className="redesign-views__order">
+                  <legend className="redesign-views__order-legend">{order.legend}</legend>
+                  <Segments
+                    name="redesign-order"
+                    options={[
+                      { value: "score", label: order.options.score },
+                      { value: "alphabetical", label: order.options.alphabetical },
+                    ]}
+                    value={alphabetical ? "alphabetical" : "score"}
+                    onPick={(picked) => onChange("alphabetical", picked === "alphabetical")}
+                  />
+                </fieldset>
+              )}
+            </div>
           )}
         </section>
       </div>

@@ -9,6 +9,7 @@ import { blankUnless, useDisplaySettings } from "./settings";
 
 interface StudentRowProps {
   student: Student;
+  /** Its place in the order the list is showing, from 1. */
   rank: number;
   thresholds: Thresholds;
 }
@@ -36,15 +37,14 @@ export function StudentRow({ student, rank, thresholds }: StudentRowProps) {
     ? cols.learningTimeShort
     : cols.learningTimeNeutralShort;
 
-  // The individual progress view lists the class alphabetically, so a rank would
-  // be the old order surviving under the new one. It blanks in place, like the
-  // score it restates.
   const progress = settings.view === "progress";
 
   return (
     <tr {...anchor} className={`vd-row ${anchor.className}`}>
       <td className="vd-cell vd-cell--rank">
-        <span className={blankUnless(settings.showScore && !progress)}>{rank}</span>
+        {/* A place in the alphabet is not a rank, so there it blanks in place, like
+            the score it restates. */}
+        <span className={blankUnless(settings.showScore && !settings.alphabetical)}>{rank}</span>
       </td>
       <td className="vd-cell vd-cell--student">
         <span className="vd-student">
@@ -64,7 +64,10 @@ export function StudentRow({ student, rank, thresholds }: StudentRowProps) {
           </b>
         </span>
       </td>
-      <td className="vd-cell vd-cell--score" data-label={progress ? cols.changeShort : cols.scoreShort}>
+      <td
+        className="vd-cell vd-cell--score"
+        data-label={progress ? cols.scoreWeeksShort : cols.scoreShort}
+      >
         <ScorePill student={student} band={classify(student, thresholds)} />
       </td>
       <td className="vd-cell vd-cell--progress" data-label={cols.completionShort}>

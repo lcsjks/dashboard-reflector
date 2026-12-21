@@ -1,4 +1,4 @@
-import type { Student } from "../types";
+import type { Student, TopicScoreSummary } from "../types";
 import { copy } from "../scenario";
 
 /**
@@ -77,21 +77,23 @@ function firstName(student: Student): string {
 }
 
 /**
- * The roster by surname, then first name — the order stage 4's individual
- * progress view lists the class in, because any order taken from the numbers
- * would rank the students again.
+ * By surname, then first name.
  *
  * The locale is pinned rather than left to the browser: under a Danish or
  * Norwegian locale "ø" sorts after "z", and Sørensen would move from between
  * Salas and Weber to the end of the list on one teacher's laptop and not on
  * another's.
  */
-export function alphabeticalOrder(students: Student[]): Student[] {
-  return [...students].sort(
-    (a, b) =>
-      surname(a).localeCompare(surname(b), "en") ||
-      firstName(a).localeCompare(firstName(b), "en"),
+function byName(a: Student, b: Student): number {
+  return (
+    surname(a).localeCompare(surname(b), "en") ||
+    firstName(a).localeCompare(firstName(b), "en")
   );
+}
+
+/** The class list in alphabetical order, which either of stage 4's views can take. */
+export function alphabeticalOrder(students: Student[]): Student[] {
+  return [...students].sort(byName);
 }
 
 /**
@@ -103,9 +105,17 @@ export const PROGRESS_STEADY_MAX = 2;
 
 export type ChangeDirection = "declined" | "steady" | "improved";
 
-/** This week's overall score against the student's own score last week. */
+/** This week's overall score against the student's own score two weeks ago. */
 export function scoreChange(student: Student): number {
   return student.overallScore - student.previousScore;
+}
+
+/**
+ * The class list "by score" in the individual progress view, where the score is
+ * the change: largest gain first, equal changes by name.
+ */
+export function changeOrder(students: Student[]): Student[] {
+  return [...students].sort((a, b) => scoreChange(b) - scoreChange(a) || byName(a, b));
 }
 
 export function changeDirection(student: Student): ChangeDirection {
@@ -232,8 +242,8 @@ export function afterSchoolCaption(students: Student[]): string {
 }
 
 /**
- * "Three students mostly work late at night." The by-topic view's version: the
- * same students counted, none of them named. Small counts are not suppressed —
+ * "Three students mostly work late at night." The version for panels with names
+ * off: the same students counted, none of them named. Small counts are not suppressed —
  * "One student" is printed as it is.
  */
 export function anonymousAccessTimeCaption(students: Student[]): string {
@@ -282,7 +292,7 @@ export function streakAlert(students: Student[]): string {
 
 /**
  * "Two streaks just ended (9 and 4 days). 11 of 16 are on 5 days or more." The
- * by-topic view's alert: the same runs and the same count, with nobody named.
+ * alert with names off: the same runs and the same count, with nobody named.
  * It is still an intervention warning, and still governed by `streakWarning`.
  */
 export function anonymousStreakAlert(students: Student[]): string {
@@ -302,7 +312,7 @@ export interface SpreadBand {
 }
 
 /**
- * The edges the by-topic view's streak spread is cut at. The first is the
+ * The edges the anonymous streak spread is cut at. The first is the
  * alert's own, so the bands at or above it always add up to the alert's "11 of
  * 16"; the other two are as undocumented as every cut-point here.
  */
@@ -333,8 +343,8 @@ function spread(
 
 /**
  * "fewer than 5 days", "5–9 days", "10–14 days", "15 days or more" — the whole
- * class by streak length, which replaces the four-name leaderboard in the
- * by-topic view. A streak is whole days, so a closed band ends one short of the
+ * class by streak length, which replaces the four-name leaderboard when
+ * the panel names nobody. A streak is whole days, so a closed band ends one short of the
  * next edge.
  */
 export function streakSpread(students: Student[]): SpreadBand[] {
@@ -359,9 +369,85 @@ export function hintSpread(students: Student[]): SpreadBand[] {
   });
 }
 
+/**
+ * The two weeks the individual progress view looks back over. A run longer than
+ * this began before them.
+ */
+export const STREAK_WINDOW_DAYS = 14;
+
+export type StreakWindowStatus = "kept" | "started" | "ended";
+
+/** What happened to a student's streak over the last two weeks. */
+export function streakWindowStatus(student: Student): StreakWindowStatus {
+  if (student.streakDays === 0) return "ended";
+  return student.streakDays > STREAK_WINDOW_DAYS ? "kept" : "started";
+}
+
+/**
+ * A change in hints per task at or under this size, either way, reads as "about
+ * the same". Another undocumented cut-point, never explained in the UI.
+ */
+export const HINT_STEADY_MAX = 0.3;
+
+export type HintChangeDirection = "fewer" | "same" | "more";
+
+/**
+ * This week's hints per task against the student's own two weeks ago. Rounded to the
+ * one decimal both rates are authored in, because the raw difference is a binary
+ * fraction and one that lands on the cut-point would fall to either side of it.
+ */
+export function hintChange(student: Student): number {
+  return Math.round((student.hintsPerTask - student.previousHintsPerTask) * 10) / 10;
+}
+
+export function hintChangeDirection(student: Student): HintChangeDirection {
+  const change = hintChange(student);
+  if (Math.abs(change) <= HINT_STEADY_MAX) return "same";
+  return change > 0 ? "more" : "fewer";
+}
+
+/** How many students fall under each key, in the order the keys are given. */
+function tally<K extends string>(
+  students: Student[],
+  keyOf: (student: Student) => K,
+  order: readonly K[],
+  labels: Readonly<Record<K, string>>,
+): SpreadBand[] {
+  return order.map((key) => ({
+    label: labels[key],
+    count: students.filter((s) => keyOf(s) === key).length,
+  }));
+}
+
+/** The streak panel in the individual progress view: kept, started, ended. */
+export function streakComparison(students: Student[]): SpreadBand[] {
+  return tally(
+    students,
+    streakWindowStatus,
+    ["kept", "started", "ended"],
+    copy.streak.comparison,
+  );
+}
+
+/** The hints panel in the individual progress view, from fewer to more. */
+export function hintComparison(students: Student[]): SpreadBand[] {
+  return tally(
+    students,
+    hintChangeDirection,
+    ["fewer", "same", "more"],
+    copy.hints.comparison,
+  );
+}
+
 export function classHintAverage(students: Student[]): number {
   const total = students.reduce((sum, s) => sum + s.hintsPerTask, 0);
   return total / students.length;
+}
+
+/** "3.1 two weeks ago", rounded the way the panel rounds this week's average. */
+export function previousHintAverage(students: Student[]): string {
+  const total = students.reduce((sum, s) => sum + s.previousHintsPerTask, 0);
+  return `${(total / students.length).toFixed(1)} ${copy.hints.previousSuffix}`;
 }
 
 /** The heaviest hint users, which the panel renders in red. */
@@ -447,49 +533,127 @@ export function formatLearningTimeShort(minutes: number): string {
   return `${Math.floor(minutes / 60)}:${pad2(minutes % 60)}`;
 }
 
-/** The middle value, or the mean of the two middle ones for an even count. */
-export function classMedian(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid] ?? 0;
-  return ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+/** "all 16 students, no names". What the class card says it holds without its list. */
+export function aggregatesSubtitle(students: Student[]): string {
+  return `all ${students.length} ${copy.table.subtitleAggregates}`;
 }
 
-export interface ClassRange {
+/** A measure over the whole class, in the five figures its range bar is drawn from. */
+export interface ClassStats {
   min: number;
+  q1: number;
+  median: number;
+  q3: number;
   max: number;
 }
 
-export function classRange(values: readonly number[]): ClassRange {
-  return { min: Math.min(...values), max: Math.max(...values) };
-}
-
-/** "34–91% · median 63%" — the by-topic view's class summary for completion. */
-export function completionSummary(students: Student[]): string {
-  const values = students.map((s) => s.courseCompletionPct);
-  const { min, max } = classRange(values);
-  return `${min}–${max}% · median ${Math.round(classMedian(values))}%`;
+function median(sorted: readonly number[]): number {
+  const middle = sorted.length / 2;
+  const below = sorted[Math.ceil(middle) - 1] ?? 0;
+  const above = sorted[Math.floor(middle)] ?? 0;
+  return (below + above) / 2;
 }
 
 /**
- * "0 h 40 m – 3 h 50 m · median 2 h 48 m". An even roster's median can land on a
- * half minute — this one is 167.5 — and `formatLearningTime` would print that as
- * "47.5 m", so it is rounded to whole minutes before it is formatted.
+ * The quartiles are the medians of the lower and the upper half of the class — of
+ * the lowest eight and the highest eight, for sixteen students. Quartile rules
+ * disagree on small classes, so which one this is matters to the figures.
  */
-export function learningTimeSummary(students: Student[]): string {
-  const values = students.map((s) => s.learningTimeMin);
-  const { min, max } = classRange(values);
-  const median = Math.round(classMedian(values));
-  return (
-    `${formatLearningTime(min)} – ${formatLearningTime(max)} · ` +
-    `median ${formatLearningTime(median)}`
-  );
+export function classStats(values: readonly number[]): ClassStats {
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length / 2;
+  return {
+    min: sorted[0] ?? 0,
+    q1: median(sorted.slice(0, Math.floor(half))),
+    median: median(sorted),
+    q3: median(sorted.slice(Math.ceil(half))),
+    max: sorted[sorted.length - 1] ?? 0,
+  };
 }
 
-/** The learning-time summary's scale: the longest week, up to the next full hour. */
-export function learningTimeScaleMax(students: Student[]): number {
-  const { max } = classRange(students.map((s) => s.learningTimeMin));
-  return Math.ceil(max / 60) * 60;
+/** One range bar of the class card with no list in it, ready to draw. */
+export interface RangeFigures {
+  /** Where each of the five sits along the track, in percent of its scale. */
+  at: ClassStats;
+  /** The three that are printed on the bar. */
+  min: string;
+  median: string;
+  max: string;
+  /** ": median 70, from 46 to 94" — what a screen reader hears after the label. */
+  spoken: string;
+  /** The label of the "no change" line, on the one scale that has one. */
+  zero?: string;
+}
+
+/** A median can fall halfway between two whole numbers, so it may need one decimal. */
+function toOneDecimal(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+function rangeFigures(
+  stats: ClassStats,
+  scale: { from: number; to: number },
+  format: (value: number) => string,
+): RangeFigures {
+  const at = (value: number) => ((value - scale.from) / (scale.to - scale.from)) * 100;
+  const [min, middle, max] = [format(stats.min), format(stats.median), format(stats.max)];
+  const { sr } = copy.aggregates;
+  return {
+    at: {
+      min: at(stats.min),
+      q1: at(stats.q1),
+      median: at(stats.median),
+      q3: at(stats.q3),
+      max: at(stats.max),
+    },
+    min,
+    median: middle,
+    max,
+    spoken: `: ${sr.median} ${middle}, ${sr.from} ${min} ${sr.to} ${max}`,
+  };
+}
+
+const PERCENT_SCALE = { from: 0, to: 100 };
+
+/** The change bar runs this far either way, so "no change" sits in its middle. */
+export const CHANGE_SCALE = 12;
+
+/**
+ * The overall score, for the class or for one topic. Both are drawn on the same
+ * scale, which is what lets a topic's bar be read against the class's above it.
+ */
+function scoreFigures(stats: ClassStats): RangeFigures {
+  return rangeFigures(stats, PERCENT_SCALE, (v) => String(Math.round(v)));
+}
+
+export function scoreRange(students: Student[]): RangeFigures {
+  return scoreFigures(classStats(students.map((s) => s.overallScore)));
+}
+
+export function topicRange(topic: TopicScoreSummary): RangeFigures {
+  return scoreFigures(topic);
+}
+
+export function changeRange(students: Student[]): RangeFigures {
+  const scale = { from: -CHANGE_SCALE, to: CHANGE_SCALE };
+  const format = (v: number) => formatChange(toOneDecimal(v));
+  return {
+    ...rangeFigures(classStats(students.map(scoreChange)), scale, format),
+    zero: formatChange(0),
+  };
+}
+
+export function completionRange(students: Student[]): RangeFigures {
+  const stats = classStats(students.map((s) => s.courseCompletionPct));
+  return rangeFigures(stats, PERCENT_SCALE, (v) => `${toOneDecimal(v)}%`);
+}
+
+/** Drawn against the longest time in the class, rounded up to a full hour. */
+export function learningTimeRange(students: Student[]): RangeFigures {
+  const stats = classStats(students.map((s) => s.learningTimeMin));
+  const scale = { from: 0, to: Math.ceil(stats.max / 60) * 60 };
+  // Whole minutes first: formatted as it is, a half minute would print as "47.5 m".
+  return rangeFigures(stats, scale, (v) => formatLearningTime(Math.round(v)));
 }
 
 /** 310 -> "5 m 10 s", in the same shape as formatLearningTime. */

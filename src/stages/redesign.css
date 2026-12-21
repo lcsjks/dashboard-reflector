@@ -328,16 +328,80 @@
   border-bottom: 1px solid #efeef7;
 }
 
+/* Aligned at the top, so the switch stays on the name's line when a note puts a
+   second one under it. */
 .redesign-feature__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
-.redesign-feature__name {
+/* The name is the fold's button. The padding is a bigger target than the text, and
+   the matching negative margins keep it from moving anything. */
+.redesign-feature__toggle {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -6px 0 -6px -4px;
+  padding: 6px 0 6px 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The measure is off, so there is nothing to unfold. */
+.redesign-feature__toggle[aria-disabled="true"] {
+  cursor: default;
+}
+
+.redesign-feature__toggle[aria-disabled="true"] .redesign-chevron {
+  opacity: 0.35;
+}
+
+.redesign-feature__titles {
+  min-width: 0;
+}
+
+.redesign-feature__name {
+  display: block;
   font-weight: 600;
   font-size: 14px;
+  line-height: 1.5;
+}
+
+/* What a folded section has switched off, so folding it hides no decision. */
+.redesign-feature__note {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #6b6b6b;
+}
+
+/* Lined up under the name, past the chevron. */
+.redesign-feature__options {
+  padding-left: 20px;
+}
+
+/* One chevron for all eight folds, left of the text it belongs to. The button's own
+   state turns it, and nothing animates the turn. */
+.redesign-chevron {
+  flex: none;
+  margin-top: 4px;
+  fill: none;
+  stroke: #4548a8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[aria-expanded="false"] > .redesign-chevron {
+  transform: rotate(-90deg);
 }
 
 /* A measure that is not collected is still named — the teacher has to be able to
@@ -441,11 +505,11 @@
   transform: rotate(45deg);
 }
 
-/* ── the class view ─────────────────────────────────────────────────────────
+/* ── reordering ranking ─────────────────────────────────────────────────────
    The last section of the list, folded. Not an eighth feature: it changes how
    all seven are drawn rather than whether one of them is, so it sits under them,
-   and the folded row names the view that is on so the frame is never hidden
-   along with the control. The seven features above it all carry a hairline
+   and the folded row says what is on so the frame is never hidden along with
+   the control. The seven features above it all carry a hairline
    now, the last one included, which is what separates the two kinds.
 
    Nothing here animates — not the fold, not the chevron, not the selection —
@@ -458,7 +522,7 @@
 .redesign-views__toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
   min-height: 48px;
   padding: 8px 0;
@@ -485,33 +549,45 @@
 .redesign-views__current {
   display: block;
   margin-top: 1px;
+  overflow: hidden;
   font-size: 12.5px;
   line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: #6b6b6b;
 }
 
-.redesign-views__chevron {
-  flex: none;
-  fill: none;
-  stroke: #4548a8;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* On the heading's line rather than centred on the two. */
+.redesign-views__toggle .redesign-chevron {
+  align-self: flex-start;
+  margin-top: 3px;
 }
 
-.redesign-views__toggle[aria-expanded="true"] .redesign-views__chevron {
-  transform: rotate(180deg);
+/* Holds its last child's margin: opening the fold scrolls this box into view, and a
+   margin that escaped it would be left below the edge. */
+.redesign-views__body {
+  display: flow-root;
 }
 
-.redesign-views__options {
+.redesign-views__view,
+.redesign-views__detail,
+.redesign-views__order {
   min-width: 0;
-  margin: 2px 0 8px;
   padding: 0;
   border: none;
 }
 
-/* Read out as the group's name; the folded heading above already says it on
-   screen. */
+.redesign-views__view {
+  margin: 2px 0 8px;
+}
+
+.redesign-views__detail {
+  margin: 0 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid #efeef7;
+}
+
+/* Read out as the group's name; on screen the options say it themselves. */
 .redesign-views__legend {
   position: absolute;
   width: 1px;
@@ -523,14 +599,57 @@
   white-space: nowrap;
 }
 
-/* Side by side, an equal share each, two lines a label: three options in a
-   258px column will not fit on one line each, and stacking them would read as
-   a list of settings rather than one choice. */
+/* It belongs to "Every student" and hangs from it: the negative margin closes the
+   gap the detail control leaves, and the elbow runs from under that option to the
+   middle of this control. */
+.redesign-views__order {
+  position: relative;
+  margin: -10px 0 10px 16px;
+  padding: 10px 0 0 18px;
+}
+
+.redesign-views__order::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 48px;
+  border: solid #cfcde6;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 8px;
+}
+
+/* Floated, or it would be drawn on the fieldset's top edge instead of inside it. */
+.redesign-views__order-legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 5px;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #5b5b6b;
+}
+
+.redesign-views__order .redesign-segments {
+  clear: both;
+}
+
+/* One step smaller than the two it hangs under. */
+.redesign-views__order .redesign-segment__face {
+  min-height: 30px;
+  font-size: 11.5px;
+}
+
+/* Side by side, an equal share each: two options in a 258px column will not fit
+   on one line each, and stacking them would read as a list of settings rather
+   than one choice. */
 .redesign-segments {
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #efeef7;
 }
 
@@ -549,12 +668,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: 5px 2px;
-  border-radius: 8px;
+  min-height: 34px;
+  padding: 3px 4px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: center;
   color: #55556a;
 }
@@ -564,13 +683,6 @@
   color: #3d3f9e;
   font-weight: 700;
   box-shadow: 0 1px 3px rgba(36, 36, 64, 0.16);
-}
-
-.redesign-views__hint {
-  margin: 9px 0 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #6b6b6b;
 }
 
 /* ══ putting the panel away ════════════════════════════════════════════════
@@ -757,6 +869,11 @@
 
 .stage--drawer .redesign-check {
   min-height: 30px;
+}
+
+/* The track is taller here than the name's line, so it hangs evenly over it. */
+.stage--drawer .redesign-switch {
+  margin-top: -2.5px;
 }
 
 .stage--drawer .redesign-switch__track {

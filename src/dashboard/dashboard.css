@@ -36,10 +36,11 @@
   --vd-red-tint: #fdf1f3;
   --vd-red-ink: #a4262c;
 
-  /* change since last week — stage 4's individual progress view. An
+  /* change over two weeks — stage 4's individual progress view. An
      improvement borrows the green band; a decline is blue, not red, after the
-     Danish national progression table: the frame is the student's own week,
-     and red is what this product paints a child it has judged. */
+     Danish national progression table: the frame is the student's own result,
+     and red is what this product paints a child it has judged. Steady is also
+     what every pill wears once the colours are off. */
   --vd-steady-tint: #f2f2f7;
   --vd-steady-ink: #45454f;
   --vd-blue: #3b7dd8;
@@ -198,8 +199,12 @@
   margin: 0;
 }
 
+/* Fixed, so the widths below are the widths: under the automatic algorithm the
+   progress view's longer score cell would push completion and learning time
+   sideways, and those two have to hold still when the view changes. */
 .vd-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13.5px;
   color: var(--vd-ink);
@@ -217,10 +222,16 @@
   color: #5b5b6b;
 }
 
-.vd-th--rank { width: 52px; padding-left: 20px; }
+.vd-th--rank { width: 5%; padding-left: 20px; }
 .vd-th--student { width: 22%; }
 .vd-th--score { width: 20%; }
+.vd-th--progress { width: 35%; }
 .vd-th--time { width: 18%; text-align: right; padding-right: 20px; }
+
+/* The individual progress view: the score column holds two scores and a change,
+   and is paid for by the name. */
+.vd-table--weeks .vd-th--student { width: 17%; }
+.vd-table--weeks .vd-th--score { width: 25%; }
 
 .vd-row {
   border-top: 1px solid var(--vd-line);
@@ -313,6 +324,44 @@
 .vd-pill--declined { background: var(--vd-blue-tint); color: var(--vd-blue-ink); }
 .vd-pill--declined .vd-pill__dot { background: var(--vd-blue); }
 
+/* The score two weeks ago, this week's, then the change pill: "35 → 46 +11". Both
+   scores are 21px boxes so the arrows line up down the column. */
+.vd-weeks {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.vd-weeks__scores {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vd-weeks__previous,
+.vd-weeks__now {
+  display: inline-block;
+  width: 21px;
+  text-align: right;
+}
+
+.vd-weeks__previous { color: var(--vd-ink-soft); }
+.vd-weeks__arrow { color: var(--vd-ink-mute); }
+.vd-weeks__now { font-size: 14.5px; font-weight: 700; }
+
+.vd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ── progress bar ───────────────────────────────────────────────────────── */
 
 .vd-progress {
@@ -344,150 +393,230 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── by topic ───────────────────────────────────────────────────────────────
-   Stage 4's third view, in the table card where the student rows were. The
-   header strip and the row rhythm are the class table's own, so it reads as the
-   same product drawing the same class another way. */
+/* ── the class as ranges ────────────────────────────────────────────────────
+   What stands where the class table was once stage 4 shows aggregates only. One
+   bar per measure: the pale run is lowest to highest, the darker one the middle
+   half of the class, the tick the median. No band cut-offs are drawn on any of
+   them. */
 
-.vd-topics__table,
-.vd-summary__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-  color: var(--vd-ink);
+.vd-aggregates {
+  --vd-range-track: var(--vd-track);
+  --vd-range-ends: #d6d4ee;
+  --vd-range-middle: var(--vd-brand-soft);
+  --vd-range-median: #3f4287;
+  --vd-range-figure: var(--vd-ink-soft);
+  --vd-range-height: 10px;
+  --vd-range-overhang: 5px;
+
+  padding-bottom: 14px;
 }
 
-.vd-topics__table thead tr {
+.vd-aggregates__key {
+  padding: 9px 20px;
   background: var(--vd-shell);
-}
-
-.vd-topics__th {
-  padding: 9px 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-align: left;
+  font-size: 12px;
   color: #5b5b6b;
 }
 
-.vd-topics__th--name { width: 27%; padding-left: 20px; }
-.vd-topics__th--bar { width: 43%; }
-.vd-topics__th--count { width: 10%; text-align: right; }
-.vd-topics__th--count:last-child { padding-right: 20px; }
+/* The same 27% / 73% split as the rows, so the key stands over the bars. */
+.vd-aggregates__key-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-left: 27%;
+  padding: 0 10px;
+}
 
-.vd-topics__key {
+.vd-aggregates__key-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.vd-topics__swatch {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-radius: 3px;
+.vd-aggregates__swatch {
+  width: 20px;
+  height: 8px;
+  border-radius: 999px;
 }
 
-.vd-topics__row {
+.vd-aggregates__swatch--range { background: var(--vd-range-ends); }
+.vd-aggregates__swatch--middle { background: var(--vd-range-middle); }
+.vd-aggregates__swatch--median {
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--vd-range-median);
+}
+
+/* The space above the bar is the numbers'. */
+.vd-range-row {
+  display: flex;
+  align-items: center;
+  padding: 26px 20px 16px;
   border-top: 1px solid var(--vd-line);
 }
 
-.vd-topics__name {
-  padding: 16px 10px 16px 20px;
-  text-align: left;
-  font-size: 15px;
-  font-weight: 600;
-}
+.vd-range-row--zero { padding-bottom: 24px; }
 
-.vd-topics__cell {
-  padding: 16px 10px;
-}
-
-.vd-topics__count {
-  padding: 16px 10px;
-  text-align: right;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.vd-topics__count:last-child {
-  padding-right: 20px;
-}
-
-/* Each segment's share of the bar is its count; the 2px gaps are white so the
-   three read as parts of one class rather than three bars. No cut marks: where
-   "secure" begins is not drawn as a fact. */
-.vd-topics__bar {
-  display: flex;
-  gap: 2px;
-  height: 20px;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-/* The band palette's dot colours, with the score's colours on. */
-.vd-topics__seg--secure { background: var(--vd-green-dot); }
-.vd-topics__seg--developing { background: var(--vd-amber); }
-.vd-topics__seg--not-yet { background: var(--vd-red); }
-
-/* With them off, three shades of the product's own accent: still three groups,
-   and nothing about which end is the problem. */
-.vd-topics--neutral .vd-topics__seg--secure { background: var(--vd-brand-deep); }
-.vd-topics--neutral .vd-topics__seg--developing { background: var(--vd-brand-soft); }
-.vd-topics--neutral .vd-topics__seg--not-yet { background: #d6d4ee; }
-
-/* The class summary: the other two table columns as a range and a median, in
-   the topic table's column alignment. */
-.vd-summary {
-  padding: 8px 0 12px;
-  border-top: 1px solid var(--vd-border);
-  background: #fbfbfe;
-}
-
-.vd-summary__label {
-  width: 27%;
-  padding: 12px 10px 12px 20px;
-  text-align: left;
-  font-weight: 600;
-}
-
-.vd-summary__cell {
-  width: 43%;
-  padding: 12px 10px;
-}
-
-.vd-summary__figures {
-  width: 30%;
-  padding: 12px 20px 12px 10px;
-  text-align: right;
-  color: var(--vd-ink-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.vd-summary__track {
-  display: block;
+/* Positioned for the hidden text inside it, which would otherwise be placed
+   against the page. */
+.vd-range-row__label {
   position: relative;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--vd-track);
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: 27%;
+  padding-right: 10px;
+  font-weight: 600;
 }
 
-.vd-summary__fill {
+.vd-range-row__bar {
+  flex: none;
+  width: 73%;
+  padding: 0 10px;
+}
+
+.vd-range-bar {
+  position: relative;
+  display: block;
+  height: var(--vd-range-height);
+  border-radius: 999px;
+  background: var(--vd-range-track);
+}
+
+.vd-range-bar__range,
+.vd-range-bar__middle {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 999px;
-  background: var(--vd-brand-soft);
 }
 
-.vd-summary__median {
+.vd-range-bar__range { background: var(--vd-range-ends); }
+.vd-range-bar__middle { background: var(--vd-range-middle); }
+
+.vd-range-bar__median {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  top: calc(-1 * var(--vd-range-overhang));
+  bottom: calc(-1 * var(--vd-range-overhang));
   width: 3px;
   margin-left: -1.5px;
   border-radius: 2px;
-  background: #3f4287;
+  background: var(--vd-range-median);
+}
+
+.vd-range-bar__figure {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--vd-range-figure);
+}
+
+b.vd-range-bar__figure {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--vd-ink);
+}
+
+/* "No change". The change scale runs equally far either way, so zero is always
+   the middle of the track. */
+.vd-range-bar__zero {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 50%;
+  width: 1px;
+  background: #8a8996;
+}
+
+.vd-range-bar__zero-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: #5b5b6b;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one control the product answers to: it opens the score's bar into one bar
+   per topic. */
+.vd-topics-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 10px;
+  border: 1px solid #dedcf0;
+  border-radius: 999px;
+  background: var(--vd-surface);
+  font: inherit;
+  font-size: 12px;
+  color: var(--vd-brand-deep);
+  cursor: pointer;
+}
+
+.vd-topics-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vd-topics-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* The panel behind the topic rows is drawn, not a box they sit in: inset rows would
+   shorten their bars, and each has to sit on exactly the scale of the score's bar
+   above it. Its colours are darker than the main bars' to stand out on grey. */
+.vd-topics {
+  --vd-range-track: #e2e2ea;
+  --vd-range-ends: #c6c5de;
+  --vd-range-middle: #7a78bc;
+  --vd-range-median: #2e2d66;
+  --vd-range-figure: #55555f;
+  --vd-range-height: 8px;
+  --vd-range-overhang: 4px;
+
+  position: relative;
+  isolation: isolate;
+  padding: 4px 0 14px;
+}
+
+.vd-topics::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px 12px 6px;
+  border: 1px solid #e6e6ee;
+  border-radius: 12px;
+  background: #f5f5f8;
+}
+
+.vd-topics__heading {
+  padding: 14px 20px 0 32px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vd-steady-ink);
+}
+
+.vd-topics .vd-range-row {
+  padding: 22px 20px 8px;
+  border-top: none;
+}
+
+.vd-topics .vd-range-row__label {
+  padding-left: 16px;
+  font-weight: 500;
 }
 
 /* ── panels ─────────────────────────────────────────────────────────────── */
@@ -623,6 +752,7 @@
 .vd-bars__fill--green { background: var(--vd-green); }
 .vd-bars__fill--red { background: var(--vd-red); }
 .vd-bars__fill--brand { background: var(--vd-brand-soft); }
+.vd-bars__fill--blue { background: var(--vd-blue); }
 
 .vd-bars__value {
   width: 42px;
@@ -638,7 +768,7 @@
   color: var(--vd-ink);
 }
 
-/* A whole-class spread, in the by-topic view. Same rows as the leaderboards;
+/* A whole-class spread, where a panel lists no names. Same rows as the leaderboards;
    the label is a band rather than a name, so it is wider and in regular weight,
    and the value is a bare count of students. */
 .vd-spread__caption {
@@ -678,7 +808,7 @@
 .vd-stat {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
   margin: 0 0 12px;
 }
 
@@ -692,6 +822,17 @@
 .vd-stat__label {
   font-size: 13px;
   color: var(--vd-ink-soft);
+}
+
+/* The individual progress view puts the average from two weeks ago under this week's
+   label, and two lines sit centred on the number rather than on its baseline. */
+.vd-stat--weeks { align-items: center; }
+.vd-stat--weeks .vd-stat__label { line-height: 1.3; }
+
+.vd-stat__previous {
+  display: block;
+  margin-top: 1px;
+  color: var(--vd-ink-body);
 }
 
 /* time per task */
@@ -766,7 +907,7 @@
   color: var(--vd-ink-body);
 }
 
-/* The by-topic view drops the rosters, and with them the height held open for
+/* Names off drops the rosters, and with them the height held open for
    the rosters — the same three resets the 860px tier makes. */
 .vd-buckets--anonymous .vd-bucket,
 .vd-buckets--anonymous .vd-bucket__roster,
@@ -1205,11 +1346,11 @@ tr.vd-anchor--lit {
   visibility: hidden;
 }
 
-/* The three sanctioned exceptions, and only those: the student table while the
-   by-topic view stands in for it, the panel row once all three of its panels
-   are off, and the time-per-task card once it is off. Out of the layout and
-   still mounted — see `goneUnless`. Last in source order among the rules that
-   set a `display`, so it outranks the table's and the panel grid's own. */
+/* The three things that may leave the layout, and only those: the panel row once
+   all three of its panels are off, the time-per-task card once it is off, and the
+   class table while the ranges stand in for it. Out of the layout and still mounted — see `goneUnless`. Last in source
+   order among the rules that set a `display`, so it outranks the panel grid's
+   own and the stacked table's. */
 .vd-gone {
   display: none;
 }
@@ -1221,10 +1362,13 @@ tr.vd-anchor--lit {
   visibility: hidden;
 }
 
-/* The composite with no verdict on it. Same padding and same type size as a
-   coloured pill, so the row height does not move when the colours come off. */
+/* The score with no verdict on it: the neutral grey of a steady change, evenly
+   padded now that no dot sits on the left. Same height and type size as a coloured
+   pill, so the row does not move when the colours come off. */
 .vd-pill--plain {
-  color: var(--vd-ink);
+  padding: 4px 11px;
+  background: var(--vd-steady-tint);
+  color: var(--vd-steady-ink);
 }
 
 /* Neutral is the middle bucket's own tint, not a fourth colour: the groups stay
@@ -1305,6 +1449,19 @@ tr.vd-anchor--lit {
     display: none;
   }
 
+  /* The rank's share goes to whichever column its view is short of — the score in
+     one, the name in the other — which makes the two views the same four widths.
+     Left alone, the percentages would be scaled up to fill the gap: the "Keep an
+     eye on" pill would outgrow its cell, and completion would change width with
+     the view. */
+  .vd-th--score {
+    width: 25%;
+  }
+
+  .vd-table--weeks .vd-th--student {
+    width: 22%;
+  }
+
   /* The student column is the first one now, so the left gutter is its. The
      header cells need the extra class to reach past `.vd-table th`, which sets
      its padding as a shorthand and outweighs a lone column class. */
@@ -1315,19 +1472,6 @@ tr.vd-anchor--lit {
 
   .vd-table .vd-th--time,
   .vd-cell--time {
-    padding-right: 14px;
-  }
-
-  /* The by-topic view's gutters come in with the student table's. */
-  .vd-topics__th--name,
-  .vd-topics__name,
-  .vd-summary__label {
-    padding-left: 14px;
-  }
-
-  .vd-topics__th--count:last-child,
-  .vd-topics__count:last-child,
-  .vd-summary__figures {
     padding-right: 14px;
   }
 }

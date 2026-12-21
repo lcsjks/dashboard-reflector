@@ -8,6 +8,7 @@ import {
   streakAlert,
   streakLeaders,
   streakSpread,
+  streakComparison,
 } from "./derive";
 import { SpreadBars } from "./SpreadBars";
 
@@ -26,17 +27,19 @@ const LEADERS_SHOWN = 4;
  * a run, and it tells the teacher to go and talk to the ones who are not. Stage
  * 4 takes the whole line, because the sentence cannot be half-said.
  *
- * In stage 4's by-topic view a leaderboard of four names is the one thing the
- * view exists not to show, and four nameless bars would still be a ranking with
+ * With names off, four nameless bars would still be a ranking with
  * the labels torn off. So the panel shows the whole class by streak length
  * instead, and the alert counts the ended runs rather than naming them.
+ *
+ * The individual progress view ranks nobody against anybody, so the leaderboard
+ * goes there whether or not this panel names students: what is left is how many
+ * kept, started or ended a run over the last two weeks.
  */
 export function StreakPanel({ students }: StreakPanelProps) {
   const panel = useAnchor("panel:streak");
-  const { view, showStreaks, streakWarning } = useDisplaySettings();
+  const { view, streakNames, showStreaks, streakWarning } = useDisplaySettings();
   const leaders = streakLeaders(students, LEADERS_SHOWN);
   const longest = leaders[0]?.streakDays ?? 1;
-  const anonymous = view === "topics";
 
   return (
     <section {...panel} className={`vd-card vd-panel ${panel.className}`}>
@@ -44,7 +47,13 @@ export function StreakPanel({ students }: StreakPanelProps) {
         <h2 className="vd-card__title">{copy.streak.title}</h2>
         <p className="vd-card__subtitle">{copy.streak.subtitle}</p>
 
-        {anonymous ? (
+        {view === "progress" ? (
+          <SpreadBars
+            caption={copy.streak.comparisonCaption}
+            bands={streakComparison(students)}
+            fill={() => "vd-bars__fill--green"}
+          />
+        ) : !streakNames ? (
           <SpreadBars
             caption={copy.streak.spreadCaption}
             bands={streakSpread(students)}
@@ -70,7 +79,7 @@ export function StreakPanel({ students }: StreakPanelProps) {
         )}
 
         <p className={`vd-alert ${blankUnless(streakWarning)}`}>
-          {anonymous ? anonymousStreakAlert(students) : streakAlert(students)}
+          {streakNames ? streakAlert(students) : anonymousStreakAlert(students)}
         </p>
       </div>
     </section>

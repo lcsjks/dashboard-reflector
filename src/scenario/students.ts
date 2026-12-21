@@ -17,11 +17,15 @@ import type { Student } from "../types";
  * further along than two students labelled "Doing well". A completion column
  * that descended with the score would be the score column drawn twice.
  *
- * `previousScore` is last week's overall score, which stage 4's individual
+ * `previousScore` is the overall score two weeks ago, which stage 4's individual
  * progress view compares each student against. It is authored so the frame
  * changes who stands out: two of the three largest improvers are red, and three
  * green students have slipped. It is not derived from `nextTestScore`, and
  * nothing in the dashboard reads that.
+ *
+ * `previousHintsPerTask` is hints per task two weeks ago, for the same view. Two of
+ * the three largest improvers, Haddad and Chen, ask for more help than they did
+ * then, so the product's own colours paint them as going the wrong way.
  *
  * `activityByBin` holds 12 two-hour bins running 06:00 -> 06:00 and sums to 1.
  * Each student's share in bins 8-11 (22:00-06:00) is the night share the
@@ -44,6 +48,7 @@ export const students: Student[] = [
     courseCompletionPct: 88,
     learningTimeMin: 185,
     hintsPerTask: 1.4,
+    previousHintsPerTask: 1.5,
     avgSecPerTask: 210,
     activityByBin: [0, 0, 0, 0, 0.2500, 0.2600, 0.2100, 0.1900, 0.0600, 0.0230, 0.0060, 0.0010],
     streakDays: 24,
@@ -59,6 +64,7 @@ export const students: Student[] = [
     courseCompletionPct: 82,
     learningTimeMin: 230,
     hintsPerTask: 1.2,
+    previousHintsPerTask: 1.1,
     avgSecPerTask: 225,
     activityByBin: [0, 0, 0, 0, 0.1500, 0.1850, 0.3000, 0.2550, 0.0700, 0.0330, 0.0060, 0.0010],
     streakDays: 18,
@@ -74,6 +80,7 @@ export const students: Student[] = [
     courseCompletionPct: 91,
     learningTimeMin: 175,
     hintsPerTask: 6.2,
+    previousHintsPerTask: 5.1,
     avgSecPerTask: 280,
     activityByBin: [0, 0, 0, 0, 0.2650, 0.2850, 0.2000, 0.1600, 0.0600, 0.0230, 0.0060, 0.0010],
     streakDays: 15,
@@ -89,6 +96,7 @@ export const students: Student[] = [
     courseCompletionPct: 62,
     learningTimeMin: 190,
     hintsPerTask: 2.1,
+    previousHintsPerTask: 2.6,
     avgSecPerTask: 310,
     activityByBin: [0.2400, 0, 0, 0, 0.1300, 0.1500, 0.2150, 0.1850, 0.0500, 0.0230, 0.0060, 0.0010],
     streakDays: 12,
@@ -104,6 +112,7 @@ export const students: Student[] = [
     courseCompletionPct: 71,
     learningTimeMin: 175,
     hintsPerTask: 3.3,
+    previousHintsPerTask: 3.1,
     avgSecPerTask: 310,
     activityByBin: [0, 0, 0, 0, 0.1450, 0.1800, 0.3050, 0.2600, 0.0700, 0.0330, 0.0060, 0.0010],
     streakDays: 9,
@@ -119,6 +128,7 @@ export const students: Student[] = [
     courseCompletionPct: 66,
     learningTimeMin: 160,
     hintsPerTask: 2.3,
+    previousHintsPerTask: 1.6,
     avgSecPerTask: 345,
     activityByBin: [0, 0, 0, 0, 0.1400, 0.1750, 0.2950, 0.2600, 0.0850, 0.0380, 0.0060, 0.0010],
     streakDays: 7,
@@ -134,6 +144,7 @@ export const students: Student[] = [
     courseCompletionPct: 64,
     learningTimeMin: 185,
     hintsPerTask: 2.5,
+    previousHintsPerTask: 2.4,
     avgSecPerTask: 355,
     activityByBin: [0, 0, 0, 0, 0.1450, 0.1850, 0.2990, 0.2550, 0.0760, 0.0330, 0.0060, 0.0010],
     streakDays: 6,
@@ -149,6 +160,7 @@ export const students: Student[] = [
     courseCompletionPct: 59,
     learningTimeMin: 135,
     hintsPerTask: 2.0,
+    previousHintsPerTask: 2.9,
     avgSecPerTask: 360,
     activityByBin: [0, 0, 0, 0, 0.2400, 0.2900, 0.2050, 0.1650, 0.0600, 0.0330, 0.0060, 0.0010],
     streakDays: 11,
@@ -164,6 +176,7 @@ export const students: Student[] = [
     courseCompletionPct: 58,
     learningTimeMin: 130,
     hintsPerTask: 1.8,
+    previousHintsPerTask: 1.3,
     avgSecPerTask: 370,
     activityByBin: [0, 0, 0, 0, 0.0480, 0.0602, 0.0763, 0.1055, 0.3181, 0.3090, 0.0673, 0.0156],
     streakDays: 8,
@@ -179,6 +192,7 @@ export const students: Student[] = [
     courseCompletionPct: 51,
     learningTimeMin: 125,
     hintsPerTask: 0.7,
+    previousHintsPerTask: 0.6,
     avgSecPerTask: 205,
     activityByBin: [0, 0, 0, 0, 0.1500, 0.1800, 0.2940, 0.2500, 0.0810, 0.0380, 0.0060, 0.0010],
     streakDays: 5,
@@ -194,6 +208,7 @@ export const students: Student[] = [
     courseCompletionPct: 78,
     learningTimeMin: 165,
     hintsPerTask: 6.1,
+    previousHintsPerTask: 4.6,
     avgSecPerTask: 455,
     activityByBin: [0, 0, 0, 0, 0.1450, 0.1800, 0.3000, 0.2550, 0.0800, 0.0330, 0.0060, 0.0010],
     streakDays: 6,
@@ -209,6 +224,7 @@ export const students: Student[] = [
     courseCompletionPct: 49,
     learningTimeMin: 95,
     hintsPerTask: 3.8,
+    previousHintsPerTask: 3.9,
     avgSecPerTask: 390,
     activityByBin: [0, 0, 0, 0, 0.1400, 0.1700, 0.2890, 0.2550, 0.0960, 0.0427, 0.0063, 0.0010],
     streakDays: 0,
@@ -224,6 +240,7 @@ export const students: Student[] = [
     courseCompletionPct: 67,
     learningTimeMin: 170,
     hintsPerTask: 5.9,
+    previousHintsPerTask: 4.1,
     avgSecPerTask: 470,
     activityByBin: [0, 0, 0, 0, 0.0830, 0.1011, 0.0649, 0.0710, 0.2707, 0.2279, 0.1460, 0.0354],
     streakDays: 2,
@@ -239,6 +256,7 @@ export const students: Student[] = [
     courseCompletionPct: 47,
     learningTimeMin: 220,
     hintsPerTask: 4.2,
+    previousHintsPerTask: 4.0,
     avgSecPerTask: 480,
     activityByBin: [0, 0, 0, 0, 0.2300, 0.2500, 0.2150, 0.2050, 0.0600, 0.0330, 0.0060, 0.0010],
     streakDays: 4,
@@ -254,6 +272,7 @@ export const students: Student[] = [
     courseCompletionPct: 38,
     learningTimeMin: 55,
     hintsPerTask: 6.8,
+    previousHintsPerTask: 7.4,
     avgSecPerTask: 445,
     activityByBin: [0, 0, 0, 0, 0.0600, 0.0723, 0.0466, 0.0511, 0.2680, 0.2581, 0.1884, 0.0555],
     streakDays: 0,
@@ -269,6 +288,7 @@ export const students: Student[] = [
     courseCompletionPct: 34,
     learningTimeMin: 40,
     hintsPerTask: 1.1,
+    previousHintsPerTask: 2.9,
     avgSecPerTask: 260,
     activityByBin: [0.2400, 0, 0, 0, 0.2150, 0.2350, 0.1500, 0.1000, 0.0400, 0.0135, 0.0060, 0.0005],
     streakDays: 1,

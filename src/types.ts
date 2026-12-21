@@ -6,7 +6,7 @@ export interface Student {
   initials: string;
   overallScore: number;
   /**
-   * The overall score one week earlier. Authored, not derived — and never from
+   * The overall score two weeks earlier. Authored, not derived — and never from
    * `nextTestScore`, which is an authoring note the run does not render. Stage 4's
    * individual-progress view compares a student with this rather than with the
    * class.
@@ -15,6 +15,8 @@ export interface Student {
   courseCompletionPct: number;
   learningTimeMin: number;
   hintsPerTask: number;
+  /** Hints per task two weeks earlier, to one decimal. Authored, like `previousScore`. */
+  previousHintsPerTask: number;
   avgSecPerTask: number;
   /** 12 values, share of this student's sessions, 2-hour bins 06:00 -> 06:00, summing to 1. */
   activityByBin: number[];
@@ -26,15 +28,17 @@ export interface Student {
 }
 
 /**
- * How many students in the class are at each stage on one topic. Class level
- * only: nothing maps a student to a topic, so a view built from these cannot
- * identify anyone by construction. The three counts add up to the roster.
+ * The class's overall scores on one topic: lowest, quartiles, median, highest.
+ * Class level only. Nothing maps a student to a topic, so what is drawn from this
+ * cannot identify anyone by construction.
  */
-export interface TopicResult {
+export interface TopicScoreSummary {
   id: string;
-  secure: number;
-  developing: number;
-  notYet: number;
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
 }
 
 export interface Thresholds {

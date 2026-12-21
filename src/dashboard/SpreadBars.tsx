@@ -9,12 +9,12 @@ interface SpreadBarsProps {
 
 /**
  * A whole-class spread: how many students fall in each band, from one end of a
- * measure to the other. Stage 4's by-topic view draws the streak and hints
- * panels this way, where every other view draws named bars.
+ * measure to the other. The streak and hints panels are drawn this way wherever
+ * they do not list named students.
  *
  * The rows are `.vd-bars`, the same list the leaderboards use, so the panel
  * keeps its look. What changes is what a bar is: a count of students rather than
- * one student, which is what lets the view say something about the class
+ * one student, which is what lets the panel say something about the class
  * without saying anything about a child. Small bands are drawn as they are —
  * there is no minimum group size.
  */
