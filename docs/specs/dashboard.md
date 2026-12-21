@@ -312,10 +312,16 @@ The notice's one button opens the Impressum & Privacy dialog from `src/legal/`, 
 floating button is under the wash at this width; the notice still takes no props and
 holds no state.
 
-## Decorative but deliberate
+## The header is labels only
 
-The "This week / Last 4 weeks" toggle and the "Share with class" button render and are
-inert. Their presence prevents the dashboard from reading as a prototype.
+One solid purple bar: the class name with a book, the student count in a pill, and "This
+week" at the far right. All three describe the current view and none is a control. The old
+"This week / Last 4 weeks" toggle and "Share with class" button were removed on purpose; do
+not bring them back as decoration.
+
+The icons are inline SVGs in `DashboardHeader.tsx`, `aria-hidden`, so the text beside them is
+all that is read aloud. The bar has its own inset and does not read `--vd-pad`; it tightens at
+a **920px container**, not a window width, so it also fits beside the stage 4 panel.
 
 ## No component tests
 

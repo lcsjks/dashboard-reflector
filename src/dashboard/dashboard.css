@@ -96,56 +96,57 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 18px var(--vd-pad);
+  gap: 12px;
+  padding: 17px 26px;
   background: var(--vd-brand);
   color: #ffffff;
 }
 
+.vd-header__title,
+.vd-header__count,
+.vd-header__period {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vd-header svg {
+  flex: none;
+}
+
 .vd-header__title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+  gap: 12px;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .vd-header__count {
-  font-size: 13.5px;
+  gap: 7px;
+  margin-inline-start: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
-  padding: 5px 12px;
-  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
-/* Decorative and deliberately inert — see DashboardHeader. */
-.vd-range {
-  display: inline-flex;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  padding: 3px;
-  font-size: 13px;
-}
-
-.vd-range__opt {
-  padding: 5px 14px;
-  border-radius: 999px;
+.vd-header__period {
+  margin-inline-start: auto;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 560;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
-.vd-range__opt--on {
-  background: #ffffff;
-  color: var(--vd-brand-deep);
-  font-weight: 600;
-}
-
-.vd-share {
-  font-size: 13px;
-  font-weight: 600;
-  background: #ffffff;
-  color: var(--vd-brand-deep);
-  padding: 7px 14px;
-  border-radius: 999px;
-  white-space: nowrap;
+@container (max-width: 920px) {
+  .vd-header {
+    padding: 15px 20px;
+  }
 }
 
 /* ── cards ──────────────────────────────────────────────────────────────── */
@@ -993,21 +994,6 @@ b.vd-range-bar__figure {
     transform: scale(1.3);
     box-shadow: 0 0 0 3px rgba(36, 36, 36, 0.14);
   }
-
-  /* The decorative header controls. Background only — deliberately no
-     cursor: pointer, because clicking them does nothing and always will. */
-  .vd-range__opt:not(.vd-range__opt--on):hover {
-    background: rgba(255, 255, 255, 0.16);
-  }
-
-  .vd-share:hover {
-    background: #f1f0fa;
-  }
-
-  .vd-range__opt,
-  .vd-share {
-    transition: background-color 120ms ease;
-  }
 }
 
 /* In the stacked layout a row is a bordered card, so it lifts by its edge
@@ -1074,36 +1060,9 @@ b.vd-range-bar__figure {
   .vd-bucket__dots {
     min-height: 0;
   }
-
-  .vd-header {
-    padding: 16px var(--vd-pad);
-  }
-
-  .vd-header__title {
-    font-size: 18px;
-  }
 }
 
 @media (max-width: 760px) {
-  /* The header's decorative controls are the first thing to go: they are inert
-     anyway, and on a phone they crowd out the class name. */
-  .vd-header {
-    gap: 8px 12px;
-  }
-
-  .vd-header .vd-spacer {
-    display: none;
-  }
-
-  .vd-range,
-  .vd-share {
-    font-size: 12px;
-  }
-
-  .vd-range__opt {
-    padding: 4px 10px;
-  }
-
   .vd-table-head {
     padding: 14px 14px 12px;
   }
@@ -1206,10 +1165,6 @@ b.vd-range-bar__figure {
     border-left: 0;
     border-right: 0;
     font-size: 13px;
-  }
-
-  .vd-header__title {
-    font-size: 17px;
   }
 
   .vd-row {
@@ -1406,19 +1361,10 @@ tr.vd-anchor--lit {
      `container-type`, and 20px to 16px is not worth a wrapper element.
 
      `--vd-pad` is redefined here rather than on `.vd` for that same reason. The
-     header and the body are the only two rules that read it, so redefining it
-     on each of them reaches everything the `.vd` version would have. */
-  .vd-header,
+     body is the only rule that reads it, so redefining it there reaches
+     everything the `.vd` version would have. */
   .vd-body {
     --vd-pad: 16px;
-  }
-
-  .vd-header {
-    padding: 16px var(--vd-pad);
-  }
-
-  .vd-header__title {
-    font-size: 18px;
   }
 
   .vd-bucket,
