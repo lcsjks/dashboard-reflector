@@ -41,9 +41,7 @@
  * leaves the eye nothing to follow. Stage 1's intro card deliberately does not
  * ask, and appears whole.
  *
- * The entrance has to carry `.intro-card`'s own centring transform with it;
- * `rec-float` in recommendation.css is the same composition for the same
- * reason.
+ * The entrance has to carry `.intro-card`'s own centring transform with it.
  */
 .intro-card--arrive {
   animation: intro-arrive 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -170,9 +168,7 @@
   margin: 0;
 }
 
-/* Matching `.rec-action__title` — the heading on the recommendation card, which
-   is built out of this same `.intro-card` shell. A stage that opens on a heading
-   should not introduce a type scale of its own, and 16px was the wrong neighbour
+/* The size of a heading on a full-screen card. 16px was the wrong neighbour
    to borrow from: `.step-card__title` is the scale of a card floating beside one
    row, not of a full-screen card whose own paragraphs are 19px. */
 .intro-card__title {
@@ -320,8 +316,8 @@
    above it get a paragraph gap and not a blank line. Stage 4's hand-over is the
    only card with two, and 28px between them read as a break in the argument
    rather than a break between sentences. Scoped by `:last-of-type` among
-   siblings, so the one-paragraph cards — stages 1, 2 and the recommendation —
-   keep the spacing they had. */
+   siblings, so the one-paragraph cards — stages 1 and 2 — keep the spacing they
+   had. */
 .intro-card__invitation:last-of-type {
   margin-bottom: 28px;
 }

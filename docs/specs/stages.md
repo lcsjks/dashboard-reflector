@@ -86,7 +86,7 @@ dashboard does is weaker when the dashboard is not on screen — and a recommend
 teacher is asked to sign off would be a hypothetical without one behind it.
 
 0. **The completion recommendation** — the platform proposing an action.
-   `RecommendationCard`, a full-screen overlay: no scene, and **no progress line**.
+   `RecommendationCard`, a dialog over the dimmed dashboard: no scene, and **no progress line**.
 1. **When dashboards recommend action** — the debrief. **Echoes the decision back first**,
    immediately under the eyebrow — including whether the teacher also sent it to parents —
    and then names the two decisions inside the recommendation (who was selected, and what
@@ -116,9 +116,16 @@ which it **selects** — seven students under a 60% completion cut-point it neve
 names the pedagogical response, and asks the teacher to sign it off. It is what stage 5's
 third reflection question has always referred back to.
 
-`RecommendationCard` reuses `.intro-scene` and `.intro-card` but **not the `IntroCard`
-component**, which is a kicker, prose and one Continue. What is new is the layered action
-panel and the two decisions under it.
+**Two voices, two surfaces.** The kicker and the lead are the tool's and sit in a white
+strip above the product, in stage 1's `.stage__header-card`. The dialog is the platform's:
+product purple, a header of its own, and a dark veil that covers the dashboard and stops at
+its edge. Until this split the platform's proposal wore the tool's own card, and nothing on
+screen said who was speaking. The dashboard is **dimmed, not blurred** — what the
+recommendation is based on stays readable behind it.
+
+The veil and dialog are in the page's flow, not `position: fixed`, so a dialog taller than
+the screen is reached by scrolling the page. **That is why the step scrolls to the top when
+it mounts:** stage 2 ends well down the page, and the dialog would open out of sight.
 
 The panel reads **Trigger, then Applies to**: the rule comes before the set it selects, so
 the cut-point is on screen before the seven names are. The View/Hide pill sits *inside* the

@@ -1,82 +1,116 @@
-/* The completion recommendation: the platform's own proposal, drawn in the
-   product's voice rather than the tool's.
+/* The completion recommendation: the platform's own proposal, in a dialog that
+   belongs to the product, under an instruction strip that belongs to the tool.
 
-   Hand-written the same way `redesign.css` was — the design it came from uses
-   inline styles and no framework classes, so there is nothing to vendor. The outer
-   card is not repeated here: that design's shell and `.intro-card` are already the
-   same panel, so this file only carries the action panel inside it and the two
-   decisions under it.
+   Everything inside `.rec-product` is the platform speaking, so it is drawn in the
+   product's purples and not in --tool-accent. The `--vd-*` properties are scoped to
+   `.vd` and this dialog sits outside it, so the two values it needs are repeated
+   here; they are --vd-brand and --vd-brand-deep and must follow them.
 
    Its own click-handled <span>s are <button>s here, which keeps them tabbable and
    keeps the focus ring the browser's own. */
 
-.rec-card {
-  /* The intro card is one paragraph tall; this one grows by a row per selected
-     student when the teacher asks who was selected, and again when the parents
-     preview opens. */
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
+/* --- The tool's strip ----------------------------------------------------- */
+
+/* The card itself is stage 1's `.stage__header-card`. Only the space around it is
+   set here: this strip does not stick and nothing scrolls over it. */
+.rec-strip {
+  padding: 0 40px;
+  margin-bottom: 20px;
+}
+
+.rec-strip__kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* --- The platform's dialog ------------------------------------------------ */
+
+.rec-product {
+  --rec-brand: #5b5fc7;
+  --rec-brand-deep: #4548a8;
+  --rec-tint: #f1f1fb;
+
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Covers the product and nothing else, so its radius is `.vd`'s. In flow with the
+   page rather than fixed: when the list and the parents preview are both open the
+   dialog is taller than a laptop screen, and the page scrolls to the buttons. */
+.rec-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding: 72px 16px 24px;
+  border-radius: 20px;
+  background: rgba(28, 26, 62, 0.56);
+  animation: rec-veil-in 0.24s ease both;
+}
+
+.rec-dialog {
+  max-width: 660px;
+  margin: 0 auto;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 30px 80px rgba(16, 14, 48, 0.5);
   animation: rec-float 0.32s ease both;
 }
 
-/* Scoped: `.intro-card__invitation` is stage 1's, 2's and 4's lead as well, and
-   only this card is being redrawn. */
-.rec-card .intro-card__invitation {
-  text-wrap: pretty;
+@keyframes rec-veil-in {
+  from {
+    opacity: 0;
+  }
 }
 
-/* `.intro-card` centres with a transform, so the arrival has to compose with it
-   rather than replace it — the study centred in flow and could animate a bare
-   translateY. */
 @keyframes rec-float {
   from {
     opacity: 0;
-    transform: translate(-50%, -50%) translateY(14px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translateY(14px) scale(0.985);
   }
 }
 
-/* --- The proposed action ------------------------------------------------- */
-
-/* Layered over the card it sits in: this is the platform asking for something,
-   not another paragraph of the panel it arrived on. */
-.rec-action {
-  padding: 26px 28px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8px 24px rgba(40, 35, 70, 0.13);
-}
-
-.rec-action__title {
+.rec-dialog__header {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin: 0 0 12px;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #3a3745;
+  gap: 14px;
+  padding: 20px 30px;
+  border-radius: 16px 16px 0 0;
+  background: var(--rec-brand-deep);
+  color: #ffffff;
 }
 
-.rec-action__dot {
+.rec-dialog__header svg {
   flex: none;
-  display: block;
-  width: 9px;
-  height: 9px;
+}
+
+.rec-dialog__title {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.rec-dialog__dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
   border-radius: 50%;
   background: #e0392b;
-  box-shadow: 0 0 0 3px rgba(224, 57, 43, 0.16);
 }
 
-.rec-action__text {
-  margin: 0 0 22px;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #4a4757;
+.rec-dialog__body {
+  padding: 24px 30px 30px;
+}
+
+.rec-dialog__text {
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #3a3745;
   text-wrap: pretty;
 }
 
@@ -87,22 +121,21 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid rgba(138, 134, 152, 0.24);
+  border-top: 1px solid #dddbe9;
 }
 
-/* It leads the panel now, so it is no longer the row flush with the bottom. */
 .rec-row--reason {
   align-items: flex-start;
 }
 
 .rec-row__label {
   flex: none;
-  width: 126px;
-  font-size: 13px;
+  width: 116px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #8a8698;
+  color: #6c687a;
 }
 
 .rec-row--reason .rec-row__label {
@@ -154,8 +187,8 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--tool-accent);
-  background: rgba(93, 85, 152, 0.07);
+  color: var(--rec-brand-deep);
+  background: #eceafb;
   border: none;
   border-radius: 999px;
   cursor: pointer;
@@ -163,7 +196,7 @@
 }
 
 .rec-toggle:hover {
-  background: rgba(93, 85, 152, 0.15);
+  background: #dedcf6;
 }
 
 .rec-toggle__caret {
@@ -192,7 +225,7 @@
   padding: 8px 18px;
   list-style: none;
   border-radius: 10px;
-  background-color: rgba(93, 85, 152, 0.06);
+  background-color: var(--rec-tint);
   background-image: linear-gradient(
     to right,
     transparent calc(50% - 0.5px),
@@ -224,14 +257,14 @@
   height: 4px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(93, 85, 152, 0.16);
+  background: #dcdbf1;
 }
 
 .rec-list__fill {
   display: block;
   height: 4px;
   border-radius: 99px;
-  background: var(--tool-accent);
+  background: var(--rec-brand);
 }
 
 .rec-list__pct {
@@ -267,7 +300,7 @@
 
 /* A hidden input cannot carry its own ring, so the drawn part takes it. */
 .rec-switch__input:focus-visible + .rec-switch__track {
-  outline: 2px solid var(--tool-accent);
+  outline: 2px solid var(--rec-brand);
   outline-offset: 2px;
 }
 
@@ -278,7 +311,7 @@
   height: 24px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(108, 104, 122, 0.3);
+  background: #8d8a9c;
   transition: background 0.2s ease;
 }
 
@@ -293,7 +326,7 @@
 }
 
 .rec-switch__input:checked + .rec-switch__track {
-  background: var(--tool-accent);
+  background: var(--rec-brand);
 }
 
 .rec-switch__input:checked + .rec-switch__track .rec-switch__knob {
@@ -309,7 +342,7 @@
   margin: 0 0 6px;
   padding: 14px 16px;
   border-radius: 10px;
-  background: rgba(93, 85, 152, 0.07);
+  background: var(--rec-tint);
 }
 
 .rec-preview__kicker {
@@ -318,7 +351,7 @@
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--tool-accent);
+  color: var(--rec-brand-deep);
 }
 
 .rec-preview__text {
@@ -335,7 +368,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 26px;
+  margin-top: 20px;
 }
 
 .rec-decision {
@@ -352,9 +385,9 @@
   padding: 14px 30px;
   font-size: 16px;
   font-weight: 600;
-  color: #6c687a;
+  color: #5b5769;
   background: transparent;
-  border: 1px solid rgba(108, 104, 122, 0.34);
+  border: 1px solid #b3b0c0;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
@@ -372,30 +405,31 @@
   font-size: 16.5px;
   font-weight: 700;
   color: #fff;
-  background: var(--tool-accent);
+  background: var(--rec-brand);
   border: none;
   transition: background 0.18s ease;
   animation: rec-nudge 2.2s ease-in-out infinite;
 }
 
 .rec-decision--accept:hover {
-  background: var(--tool-accent-deep);
+  background: var(--rec-brand-deep);
 }
 
 @keyframes rec-nudge {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(93, 85, 152, 0.34);
+    box-shadow: 0 0 0 0 rgba(91, 95, 199, 0.34);
   }
   50% {
-    box-shadow: 0 0 0 9px rgba(93, 85, 152, 0);
+    box-shadow: 0 0 0 9px rgba(91, 95, 199, 0);
   }
 }
 
 /* The dashboard's reduced-motion rule is scoped to `.vd *`, so the tool's own
    chrome has to ask separately — the same reason `StepCard` checks it in JS. */
 @media (prefers-reduced-motion: reduce) {
-  .rec-card {
+  .rec-veil,
+  .rec-dialog {
     animation: none;
   }
 
@@ -414,16 +448,24 @@
 }
 
 @media (max-width: 760px) {
-  .rec-action {
+  .rec-strip {
+    padding: 0;
+  }
+
+  .rec-dialog__header {
+    padding: 16px 18px;
+  }
+
+  .rec-dialog__title {
+    font-size: 21px;
+  }
+
+  .rec-dialog__body {
     padding: 20px 18px;
   }
 
-  .rec-action__title {
-    font-size: 19px;
-  }
-
-  .rec-action__text {
-    font-size: 15px;
+  .rec-dialog__text {
+    font-size: 16px;
   }
 
   .rec-row {
