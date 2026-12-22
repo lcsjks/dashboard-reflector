@@ -134,7 +134,7 @@
 .stage__dash {
   position: relative;
   z-index: 2;
-  padding: 6px 40px 140px;
+  padding: 6px 40px 0;
   will-change: transform;
 }
 

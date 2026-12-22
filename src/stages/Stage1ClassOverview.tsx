@@ -4,6 +4,7 @@ import { copy } from "../scenario";
 import { Dashboard } from "../dashboard";
 import { LEGAL_BUTTON_LABEL, openLegalInfo } from "../legal/LegalInfo";
 import { IntroCard } from "./IntroCard";
+import { RunFooter } from "./RunFooter";
 import { prefersReducedMotion } from "./motion";
 import { playReveal, zeroNumbers } from "./reveal";
 import { rubberBand } from "./rubber-band";
@@ -343,6 +344,7 @@ export function Stage1ClassOverview({
       </div>
       <div className="stage__dash" ref={dashRef}>
         <Dashboard students={students} thresholds={thresholds} />
+        <RunFooter />
       </div>
     </main>
   );

@@ -5,8 +5,9 @@
  */
 
 /* Offered only at the end (stage 5's reflection); during the run it would sit on
-   it, and the welcome screen has its own button in `.welcome-footer`. Read off
-   the DOM so the button never needs the session.
+   it, so those screens carry the button in footers of their own
+   (`.welcome-footer`, `.run-footer`). Read off the DOM so the button never needs
+   the session.
 
    Well below the narrow-screen notice:
    `narrow-screen.test.ts` fails if anything here reaches 9000. */
@@ -17,28 +18,41 @@
   bottom: max(8px, env(safe-area-inset-bottom));
   z-index: 55;
   transform: translateX(-50%);
-  min-height: 24px;
-  min-width: 24px;
-  padding: 3px 10px;
-  border: 0;
+  gap: 20px;
+  padding: 0 10px;
   border-radius: 6px;
-  /* A faint ground so the label stays legible over whatever scrolls beneath. */
+  /* A faint ground so the labels stay legible over whatever scrolls beneath. */
   background: rgba(240, 239, 247, 0.85);
-  font: inherit;
   font-size: 12.5px;
   line-height: 1.4;
   /* 5.6:1 on the page ground, more on white. */
   color: #5f5b6e;
+}
+
+body:has(.reflection) .legal-trigger {
+  display: flex;
+}
+
+.legal-trigger a,
+.legal-trigger button {
+  min-height: 24px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
-body:has(.reflection) .legal-trigger {
-  display: block;
+.legal-trigger a {
+  color: var(--tool-accent);
 }
 
-.legal-trigger:hover {
+.legal-trigger a:hover,
+.legal-trigger button:hover {
   color: #2c2938;
 }
 

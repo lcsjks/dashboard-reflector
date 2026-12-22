@@ -19,6 +19,7 @@ import {
 import { EASE, prefersReducedMotion } from "./motion";
 import { IntroCard } from "./IntroCard";
 import { RedesignPanel } from "./RedesignPanel";
+import { RunFooter } from "./RunFooter";
 import "./stage.css";
 import "./intro-card.css";
 import "./redesign.css";
@@ -373,6 +374,7 @@ export function Stage4Redesign({
           <DisplaySettingsProvider settings={settings}>
             <Dashboard students={students} thresholds={thresholds} />
           </DisplaySettingsProvider>
+          <RunFooter />
         </div>
 
         <RedesignPanel

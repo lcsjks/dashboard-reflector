@@ -36,10 +36,11 @@
      lede above it and the dashboard below share a left edge. */
   max-width: 1462px;
   margin: 0 auto;
-  /* The card is 130px tall and sits 16px off the bottom edge. 118 here and 48 on
-     `.stage` puts the end of the product 20px clear of it, so scrolling to the
-     foot of the dashboard never leaves anything underneath the card. */
-  padding-bottom: 118px;
+  /* The card is 130px tall and sits 16px off the bottom edge. 48 of
+     `.run-footer`, 70 here and 48 on `.stage` puts the end of the product 20px
+     clear of it, so scrolling to the foot of the dashboard never leaves anything
+     underneath the card. The footer is centred, well left of the card. */
+  padding-bottom: 70px;
   transition:
     max-width 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s,
     column-gap 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 0s;

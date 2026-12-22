@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { copy } from "../scenario";
 import { LegalText } from "./legal-text";
 import "./legal.css";
 
@@ -6,8 +7,10 @@ import "./legal.css";
  * The Impressum and privacy policy: a quiet button at the bottom centre and a
  * native modal `<dialog>` it opens.
  *
- * The button shows only on stage 5; `legal.css` decides that from the DOM, not from
- * `Session`. The welcome screen's footer has its own, and calls `openLegalInfo`.
+ * The button shows only on stage 5, beside the About link, which opens a new tab so
+ * the reflection stays open; `legal.css` decides that from the DOM, not from
+ * `Session`. The welcome screen's footer and the run's `RunFooter` have their own,
+ * and call `openLegalInfo`.
  * `public/about.html` links to `#impressum`, which opens the dialog on arrival.
  *
  * Mounted in `main.tsx` beside the run, like `NarrowScreenNotice`, and for the
@@ -114,13 +117,14 @@ export function LegalInfo() {
 
   return (
     <>
-      <button
-        type="button"
-        className="legal-trigger"
-        onClick={(event) => open(event.currentTarget)}
-      >
-        {LEGAL_BUTTON_LABEL}
-      </button>
+      <div className="legal-trigger">
+        <a href={copy.about.href} target="_blank" rel="noopener noreferrer">
+          {copy.about.linkLabel}
+        </a>
+        <button type="button" onClick={(event) => open(event.currentTarget)}>
+          {LEGAL_BUTTON_LABEL}
+        </button>
+      </div>
 
       <dialog
         ref={dialogRef}

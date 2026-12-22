@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Student, Thresholds } from "../types";
 import { defaultThresholds } from "../scenario";
+import { RunFooter } from "./RunFooter";
 import { StepCard } from "./StepCard";
 import type { AnchoredStep } from "./script";
 import "./stage.css";
@@ -60,6 +61,7 @@ export function StepShell({
       >
         {children}
       </StepCard>
+      <RunFooter />
     </main>
   );
 }

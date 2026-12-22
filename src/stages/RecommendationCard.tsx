@@ -10,6 +10,7 @@ import type { Student, Thresholds } from "../types";
 import { copy } from "../scenario";
 import type { Decision } from "./script";
 import { BackButton } from "./BackButton";
+import { RunFooter } from "./RunFooter";
 import "./stage.css";
 import "./recommendation.css";
 
@@ -217,6 +218,7 @@ export function RecommendationCard({
           </section>
         </div>
       </div>
+      <RunFooter />
     </>
   );
 }

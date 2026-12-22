@@ -1,0 +1,42 @@
+/*
+ * The two links under the dashboard. Exactly as tall as the 48px `.stage` leaves
+ * below the product, and it takes that space over rather than adding to it, so
+ * no screen grows by having it.
+ */
+.run-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 48px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5f5b6e;
+}
+
+.stage:has(> .run-footer) {
+  padding-bottom: 0;
+}
+
+.run-footer a,
+.run-footer button {
+  min-height: 24px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.run-footer a {
+  color: var(--tool-accent);
+}
+
+.run-footer a:hover,
+.run-footer button:hover {
+  color: #2c2938;
+}

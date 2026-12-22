@@ -24,6 +24,11 @@ arguments the way stages 2 and 3 are.
 The welcome card is the tool's name and nothing else; its `h1` is the page's only one.
 Under it a slim footer says what the tool is and links to the About page and the Impressum.
 
+From the browse screen to the end of stage 4, every screen that scrolls a full-size
+dashboard ends in `RunFooter`: the same two links, in the strip under the product. It is in
+the page's flow, never fixed. Its About link opens a new tab, because leaving the page
+loses the run.
+
 The three of them are also the class-overview reveal — see `docs/specs/run-script.md`.
 
 ## Stage 2 — Case resolution
@@ -310,7 +315,8 @@ The gesture that enters and leaves this screen is in `docs/specs/run-script.md`.
 The only stage with no dashboard behind it. Five reflection questions, of which **the close
 opens with three**; a **More questions** row at the foot of the list unfolds the other two
 and does not come back. Then a footer with two buttons: **Further Resources**, which opens
-the appendix, and **Back to Start**.
+the appendix, and **Back to Start**. The About link and the Impressum button float at the
+bottom centre of the screen (`.legal-trigger`).
 
 That row is **drawn as a question row, not as the footer's secondary button** — it carries
 `.reflection__question` for its hairline, index column and hover, and differs from a
