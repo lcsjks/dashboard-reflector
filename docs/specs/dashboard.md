@@ -308,9 +308,9 @@ mount at zero size and spend the class-overview reveal on elements that cannot b
 measured. The `z-index` is 9000 against a run whose highest layer is 60 (stage 4's drawer), and
 `narrow-screen.test.ts` pins that ordering too.
 
-The notice's one button opens the Impressum & Privacy dialog from `src/legal/`, whose
-floating button is under the wash at this width; the notice still takes no props and
-holds no state.
+The notice's button opens the Impressum & Privacy dialog from `src/legal/`, and its link
+goes to the About page (`public/about.html`), because the welcome screen's footer is under
+the wash at this width; the notice still takes no props and holds no state.
 
 ## The header is labels only
 

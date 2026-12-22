@@ -14,8 +14,9 @@ import "./narrow-screen.css";
  * whole message — a "continue anyway" would hand back the degraded exhibit the
  * notice exists to prevent.
  *
- * Its one button opens the Impressum and privacy policy, which must stay
- * reachable at every width. It hands off to `legal/` and changes nothing here.
+ * Its button opens the Impressum and privacy policy, which must stay reachable at
+ * every width. It hands off to `legal/` and changes nothing here. The link beside it
+ * goes to the About page, which does work on a phone.
  */
 export function NarrowScreenNotice() {
   return (
@@ -26,22 +27,21 @@ export function NarrowScreenNotice() {
     >
       <div className="narrow-notice__card">
         <p className="narrow-notice__kicker">{copy.narrowScreen.kicker}</p>
-        <h1 id="narrow-notice-title" className="narrow-notice__title">
+        <h2 id="narrow-notice-title" className="narrow-notice__title">
           {copy.narrowScreen.title}
-        </h1>
+        </h2>
         <p className="narrow-notice__body">{copy.narrowScreen.body}</p>
         <ul className="narrow-notice__fixes">
           {copy.narrowScreen.fixes.map((fix) => (
             <li key={fix}>{fix}</li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="narrow-notice__legal"
-          onClick={(event) => openLegalInfo(event.currentTarget)}
-        >
-          {LEGAL_BUTTON_LABEL}
-        </button>
+        <div className="narrow-notice__links">
+          <a href={copy.about.href}>{copy.about.linkLabel}</a>
+          <button type="button" onClick={(event) => openLegalInfo(event.currentTarget)}>
+            {LEGAL_BUTTON_LABEL}
+          </button>
+        </div>
       </div>
     </div>
   );

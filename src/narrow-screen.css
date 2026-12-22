@@ -107,13 +107,20 @@
   margin-top: 8px;
 }
 
-/* The floating Impressum button is under the wash at this width, so the card
-   carries its own. Quiet, like that one. */
-.narrow-notice__legal {
-  display: block;
+/* The welcome screen's footer is under the wash at this width, so the card
+   carries its two links itself. Quiet, like those. */
+.narrow-notice__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 24px;
+  margin-top: 20px;
+}
+
+.narrow-notice__links a,
+.narrow-notice__links button {
   min-height: 24px;
-  margin: 20px auto 0;
-  padding: 3px 8px;
+  padding: 3px 0;
   border: 0;
   background: none;
   font: inherit;
@@ -122,4 +129,8 @@
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+}
+
+.narrow-notice__links a {
+  color: var(--tool-accent);
 }

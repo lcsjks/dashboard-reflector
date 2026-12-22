@@ -92,7 +92,8 @@
   animation: welcome-arrive 0.22s ease-out both;
 }
 
-.intro-scene--welcome .welcome-title__row {
+.intro-scene--welcome .welcome-title__the,
+.intro-scene--welcome .welcome-start {
   animation: welcome-part 0.28s cubic-bezier(0.32, 0.72, 0, 1) 0.14s both;
 }
 
@@ -192,7 +193,12 @@
  * has no effect on a single line, so there is nothing in CSS that would do it.
  */
 .welcome-title {
-  margin: 0;
+  display: grid;
+  /* The card is capped at half the window by its centring, and a grid would
+     shrink to that where a block holds the width of its longest word. */
+  width: max-content;
+  grid-template-columns: auto 1fr;
+  align-items: center;
   font-size: clamp(40px, 6.5vw, 70px);
   font-weight: 900;
   line-height: 0.94;
@@ -201,16 +207,24 @@
   color: #2c2938;
 }
 
-.welcome-title__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
+/* The heading holds the name and nothing else, so the button is its sibling and
+   not part of it. `contents` lets the three words share the button's grid: THE
+   and the button on the first row, one word on each of the other two. */
+.welcome-title__name {
+  display: contents;
+  font: inherit;
 }
 
-.welcome-title__dash,
+.welcome-title__the {
+  grid-area: 1 / 1;
+}
+
+.welcome-title__dash {
+  grid-area: 2 / 1 / auto / span 2;
+}
+
 .welcome-title__refl {
-  display: block;
+  grid-area: 3 / 1 / auto / span 2;
 }
 
 .welcome-title__refl {
@@ -230,7 +244,8 @@
  */
 .welcome-start {
   position: relative;
-  flex: 1;
+  grid-area: 1 / 2;
+  margin-left: 28px;
   display: flex;
   align-items: center;
   height: 50px;
@@ -305,6 +320,65 @@
   }
 }
 
+/*
+ * The welcome screen's footer: what the tool is, and the way to the About page
+ * and the Impressum. It takes the page's own ground, so it stays quieter than
+ * the card. Above `.intro-scene` (49) and `.intro-card` (50).
+ */
+.welcome-footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  min-height: 48px;
+  padding: 4px 32px max(4px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(93, 85, 152, 0.16);
+  background: rgba(240, 239, 247, 0.88);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #5f5b6e;
+}
+
+.welcome-footer__text {
+  margin: 0;
+}
+
+.welcome-footer__text strong {
+  font-weight: 650;
+  color: #2c2938;
+}
+
+.welcome-footer__links {
+  display: flex;
+  gap: 24px;
+}
+
+.welcome-footer__links a,
+.welcome-footer__links button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.welcome-footer__links a {
+  color: var(--tool-accent);
+}
+
+.welcome-footer__links a:hover,
+.welcome-footer__links button:hover {
+  color: #2c2938;
+}
+
 .intro-card__invitation {
   margin: 0 0 12px;
   font-size: 19px;
@@ -343,7 +417,8 @@
 @media (prefers-reduced-motion: reduce) {
   .intro-card--arrive,
   .intro-scene--welcome .intro-card,
-  .intro-scene--welcome .welcome-title__row,
+  .intro-scene--welcome .welcome-title__the,
+  .intro-scene--welcome .welcome-start,
   .intro-scene--welcome .welcome-title__dash,
   .intro-scene--welcome .welcome-title__refl,
   .welcome-start__arrow {

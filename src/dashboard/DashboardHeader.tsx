@@ -33,14 +33,17 @@ function HeaderIcon({ name, size }: { name: keyof typeof iconPaths; size: number
   );
 }
 
-/** Labels for the current view, and nothing to press. */
+/**
+ * Labels for the current view, and nothing to press. The class name is an `h2`
+ * because the page's `h1` is the tool's own name, on the welcome screen.
+ */
 export function DashboardHeader({ studentCount }: DashboardHeaderProps) {
   return (
     <header className="vd-header">
-      <h1 className="vd-header__title">
+      <h2 className="vd-header__title">
         <HeaderIcon name="book" size={23} />
         {copy.className}
-      </h1>
+      </h2>
       <span className="vd-header__count">
         <HeaderIcon name="users" size={16} />
         {studentTally(studentCount)}

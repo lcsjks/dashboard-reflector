@@ -4,12 +4,11 @@
  * and nothing from the product's `--vd-*`.
  */
 
-/* Offered only at the start (the welcome screen) and the end (stage 5's
-   reflection); between them it would sit on the run. Read off the DOM so the
-   button never needs the session.
+/* Offered only at the end (stage 5's reflection); during the run it would sit on
+   it, and the welcome screen has its own button in `.welcome-footer`. Read off
+   the DOM so the button never needs the session.
 
-   Above `.intro-scene` (49) and `.intro-card` (50), so it can be reached on
-   the welcome screen. Well below the narrow-screen notice:
+   Well below the narrow-screen notice:
    `narrow-screen.test.ts` fails if anything here reaches 9000. */
 .legal-trigger {
   display: none;
@@ -35,7 +34,7 @@
   cursor: pointer;
 }
 
-body:has(.intro-scene--welcome, .reflection) .legal-trigger {
+body:has(.reflection) .legal-trigger {
   display: block;
 }
 

@@ -49,6 +49,20 @@ export const copy = {
     ],
   },
 
+  /**
+   * The welcome screen's footer and the link to the About page. The address is
+   * absolute because the build is one file that may be opened from disk, where
+   * `about.html` is not beside it. The page itself is `public/about.html`.
+   */
+  about: {
+    name: "Dashboard Reflector.",
+    description:
+      "An interactive tool for critical reflection on learning analytics dashboards " +
+      "in schools.",
+    linkLabel: "About this tool",
+    href: "https://lcsjks.github.io/dashboard-reflector/about.html",
+  },
+
   stage1: {
     /**
      * The wordmark, one line per line the panel sets. Written in sentence case

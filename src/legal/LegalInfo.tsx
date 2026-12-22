@@ -6,8 +6,9 @@ import "./legal.css";
  * The Impressum and privacy policy: a quiet button at the bottom centre and a
  * native modal `<dialog>` it opens.
  *
- * The button shows only on the welcome screen and stage 5; `legal.css` decides that from
- * the DOM, not from `Session`.
+ * The button shows only on stage 5; `legal.css` decides that from the DOM, not from
+ * `Session`. The welcome screen's footer has its own, and calls `openLegalInfo`.
+ * `public/about.html` links to `#impressum`, which opens the dialog on arrival.
  *
  * Mounted in `main.tsx` beside the run, like `NarrowScreenNotice`, and for the
  * same reason — it is not a stage and `Session` never hears of it. Open/closed
@@ -23,6 +24,9 @@ import "./legal.css";
 export const LEGAL_BUTTON_LABEL = "Impressum & Privacy";
 
 const OPEN_EVENT = "legal-info:open";
+
+/** The address the About page uses to land on the open dialog. */
+const IMPRESSUM_HASH = "#impressum";
 
 /** Open the dialog from anywhere, returning focus to `opener` on close. */
 export function openLegalInfo(opener: HTMLElement): void {
@@ -92,6 +96,15 @@ export function LegalInfo() {
     window.addEventListener(OPEN_EVENT, onOpen);
     dialog.addEventListener("close", onClose);
     for (const type of CONTAINED_EVENTS) dialog.addEventListener(type, contain);
+
+    if (window.location.hash === IMPRESSUM_HASH) {
+      // Dropped from the address so a reload does not reopen it. The entry's
+      // state is `App`'s and is handed back unchanged.
+      const { pathname, search } = window.location;
+      history.replaceState(history.state, "", pathname + search);
+      open(document.body);
+    }
+
     return () => {
       window.removeEventListener(OPEN_EVENT, onOpen);
       dialog.removeEventListener("close", onClose);

@@ -25,6 +25,9 @@ The build is a single self-contained `dist/index.html` with scripts, styles and 
 inlined. It opens straight from disk, without a server, so it can also be shared or
 archived as one file.
 
+The About page is separate: `public/about.html`, plain HTML with its own copy of the font,
+published beside the tool at `/about.html`.
+
 ## How it is built
 
 React and TypeScript (strict), built with Vite and

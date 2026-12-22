@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Student, Thresholds, Session } from "../types";
 import { copy } from "../scenario";
 import { Dashboard } from "../dashboard";
+import { LEGAL_BUTTON_LABEL, openLegalInfo } from "../legal/LegalInfo";
 import { IntroCard } from "./IntroCard";
 import { prefersReducedMotion } from "./motion";
 import { playReveal, zeroNumbers } from "./reveal";
@@ -191,38 +192,49 @@ function WelcomeCard({
       <Dashboard students={students} thresholds={thresholds} />
       <div className="intro-scene intro-scene--welcome">
         <div className="intro-card">
-          <h2 className="welcome-title">
-            <span className="welcome-title__row">
-              <span>{title}</span>
-              <button
-                type="button"
-                className="welcome-start"
-                ref={buttonRef}
-                aria-label={copy.stage1.welcomeContinueLabel}
-                onClick={onContinue}
-                onPointerEnter={() => setHovered(true)}
-                onPointerLeave={() => setHovered(false)}
-                onFocus={() => setHovered(true)}
-                onBlur={() => setHovered(false)}
-              >
-                <span className="welcome-start__arrow" aria-hidden="true">
-                  →
-                </span>
-                <span className="welcome-start__metric" ref={metricRef} aria-hidden="true" />
-                <span className="welcome-start__label" ref={labelRef} aria-hidden="true">
-                  {copy.stage1.welcomeContinueLabel}
-                </span>
-              </button>
-            </span>
-            <span className="welcome-title__dash" ref={dashRef}>
-              {dash}
-            </span>
-            <span className="welcome-title__refl" ref={reflRef}>
-              {refl}
-            </span>
-          </h2>
+          <div className="welcome-title">
+            <h1 className="welcome-title__name">
+              <span className="welcome-title__the">{title}</span>{" "}
+              <span className="welcome-title__dash" ref={dashRef}>
+                {dash}
+              </span>{" "}
+              <span className="welcome-title__refl" ref={reflRef}>
+                {refl}
+              </span>
+            </h1>
+            <button
+              type="button"
+              className="welcome-start"
+              ref={buttonRef}
+              aria-label={copy.stage1.welcomeContinueLabel}
+              onClick={onContinue}
+              onPointerEnter={() => setHovered(true)}
+              onPointerLeave={() => setHovered(false)}
+              onFocus={() => setHovered(true)}
+              onBlur={() => setHovered(false)}
+            >
+              <span className="welcome-start__arrow" aria-hidden="true">
+                →
+              </span>
+              <span className="welcome-start__metric" ref={metricRef} aria-hidden="true" />
+              <span className="welcome-start__label" ref={labelRef} aria-hidden="true">
+                {copy.stage1.welcomeContinueLabel}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
+      <footer className="welcome-footer">
+        <p className="welcome-footer__text">
+          <strong>{copy.about.name}</strong> {copy.about.description}
+        </p>
+        <div className="welcome-footer__links">
+          <a href={copy.about.href}>{copy.about.linkLabel}</a>
+          <button type="button" onClick={(event) => openLegalInfo(event.currentTarget)}>
+            {LEGAL_BUTTON_LABEL}
+          </button>
+        </div>
+      </footer>
     </>
   );
 }

@@ -21,6 +21,9 @@ Three sub-steps and no script: a welcome card, an intro card, then the dashboard
 browse. Its length is declared rather than scripted — nothing here is a sequence of
 arguments the way stages 2 and 3 are.
 
+The welcome card is the tool's name and nothing else; its `h1` is the page's only one.
+Under it a slim footer says what the tool is and links to the About page and the Impressum.
+
 The three of them are also the class-overview reveal — see `docs/specs/run-script.md`.
 
 ## Stage 2 — Case resolution
