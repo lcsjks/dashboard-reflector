@@ -334,7 +334,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 32px;
-  min-height: 48px;
+  min-height: 40px;
   padding: 4px 32px max(4px, env(safe-area-inset-bottom));
   border-top: 1px solid rgba(93, 85, 152, 0.16);
   background: rgba(240, 239, 247, 0.88);
@@ -359,7 +359,7 @@
 
 .welcome-footer__links a,
 .welcome-footer__links button {
-  padding: 8px 0;
+  padding: 5px 0;
   border: 0;
   background: none;
   font: inherit;
