@@ -334,10 +334,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 32px;
-  min-height: 40px;
-  padding: 4px 32px max(4px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(93, 85, 152, 0.16);
-  background: rgba(240, 239, 247, 0.88);
+  min-height: 80px;
+  padding: 44px 32px max(4px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    rgba(240, 239, 247, 0),
+    rgba(240, 239, 247, 0.6) 20px,
+    rgba(240, 239, 247, 0.94) 40px
+  );
   font-size: 14px;
   line-height: 1.45;
   color: #5f5b6e;
